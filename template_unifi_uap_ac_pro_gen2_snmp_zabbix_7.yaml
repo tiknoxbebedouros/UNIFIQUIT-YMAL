@@ -1,0 +1,1605 @@
+zabbix_export:
+  version: '7.0'
+  template_groups:
+    - name: 'Templates/Network devices'
+  templates:
+    - template: 'Template UniFi UAP-AC-Pro-Gen2 by SNMP'
+      name: 'Template UniFi UAP-AC-Pro-Gen2 by SNMP'
+      description: |
+        Production SNMP v2c template restricted to the validated UAP-AC-Pro-Gen2 SNMP profile.
+        All SNMP OIDs and source types were verified in the supplied dumps. No proprietary
+        1.3.6.1.4.1.41112 column is used because its semantics are not named in those dumps.
+        Wireless monitoring is restricted to IF-MIB interfaces. Temperature, clients, RSSI,
+        noise, channel, retries, TX power and SSID metrics are deliberately excluded.
+      groups:
+        - name: 'Templates/Network devices'
+      items:
+        - name: 'System: description'
+          type: SNMP_AGENT
+          snmp_oid: '1.3.6.1.2.1.1.1.0'
+          key: unifi.system.descr
+          delay: '{$UPDATE.SLOW}'
+          history: 90d
+          trends: '0'
+          value_type: CHAR
+          description: 'SNMPv2-MIB::sysDescr.0. Source type in dump: STRING. Master item for the validated model and firmware fields.'
+          tags:
+            - tag: component
+              value: system
+          inventory_link: OS_FULL
+        - name: 'System: model'
+          type: DEPENDENT
+          key: unifi.system.model
+          delay: '0'
+          history: 90d
+          trends: '0'
+          value_type: CHAR
+          description: 'Model extracted from the validated System: description value; the sample is UAP-AC-Pro-Gen2.'
+          preprocessing:
+            - type: REGEX
+              parameters:
+                - '^([^ ]+) .*$'
+                - '\1'
+          master_item:
+            key: unifi.system.descr
+          tags:
+            - tag: component
+              value: system
+          inventory_link: MODEL
+        - name: 'System: firmware'
+          type: DEPENDENT
+          key: unifi.system.firmware
+          delay: '0'
+          history: 90d
+          trends: '0'
+          value_type: CHAR
+          description: 'Firmware extracted from the validated System: description value; the sample is 6.8.2.15592.'
+          preprocessing:
+            - type: REGEX
+              parameters:
+                - '^.* ([^ ]+)$'
+                - '\1'
+          master_item:
+            key: unifi.system.descr
+          tags:
+            - tag: component
+              value: system
+          inventory_link: SOFTWARE
+        - name: 'System: hostname'
+          type: SNMP_AGENT
+          snmp_oid: '1.3.6.1.2.1.1.5.0'
+          key: unifi.system.name
+          delay: '{$UPDATE.SLOW}'
+          history: 90d
+          trends: '0'
+          value_type: CHAR
+          description: 'SNMPv2-MIB::sysName.0. Source type in dump: STRING.'
+          tags:
+            - tag: component
+              value: system
+          inventory_link: NAME
+        - name: 'System: contact details'
+          type: SNMP_AGENT
+          snmp_oid: '1.3.6.1.2.1.1.4.0'
+          key: unifi.system.contact
+          delay: '{$UPDATE.SLOW}'
+          history: 90d
+          trends: '0'
+          value_type: CHAR
+          description: 'SNMPv2-MIB::sysContact.0. Source type in dump: STRING.'
+          tags:
+            - tag: component
+              value: system
+          inventory_link: CONTACT
+        - name: 'System: location'
+          type: SNMP_AGENT
+          snmp_oid: '1.3.6.1.2.1.1.6.0'
+          key: unifi.system.location
+          delay: '{$UPDATE.SLOW}'
+          history: 90d
+          trends: '0'
+          value_type: CHAR
+          description: 'SNMPv2-MIB::sysLocation.0. Source type in dump: STRING.'
+          tags:
+            - tag: component
+              value: system
+          inventory_link: LOCATION
+        - name: 'System: object ID'
+          type: SNMP_AGENT
+          snmp_oid: '1.3.6.1.2.1.1.2.0'
+          key: unifi.system.objectid
+          delay: '{$UPDATE.SLOW}'
+          history: 90d
+          trends: '0'
+          value_type: CHAR
+          description: 'SNMPv2-MIB::sysObjectID.0. Source type in dump: OBJECT IDENTIFIER; validated value is 1.3.6.1.4.1.41112.'
+          tags:
+            - tag: component
+              value: system
+          inventory_link: TAG
+        - name: 'System: uptime'
+          type: SNMP_AGENT
+          snmp_oid: '1.3.6.1.2.1.1.3.0'
+          key: unifi.system.uptime
+          delay: '{$UPDATE.NORMAL}'
+          history: 90d
+          value_type: UNSIGNED
+          units: uptime
+          description: 'SNMPv2-MIB::sysUpTime.0. Source type in dump: TimeTicks (centiseconds); converted exactly to seconds.'
+          preprocessing:
+            - type: MULTIPLIER
+              parameters:
+                - '0.01'
+          tags:
+            - tag: component
+              value: system
+        - name: 'System: device date and time'
+          type: SNMP_AGENT
+          snmp_oid: '1.3.6.1.2.1.25.1.2.0'
+          key: unifi.system.datetime
+          delay: '{$UPDATE.SLOW}'
+          history: 90d
+          trends: '0'
+          value_type: CHAR
+          description: 'HOST-RESOURCES-MIB::hrSystemDate.0. Source type in dump: STRING (DateAndTime representation).'
+          tags:
+            - tag: component
+              value: system
+        - name: 'System: primary MAC address'
+          type: SNMP_AGENT
+          snmp_oid: '1.3.6.1.2.1.2.2.1.6.2'
+          key: unifi.system.mac
+          delay: '{$UPDATE.SLOW}'
+          history: 90d
+          trends: '0'
+          value_type: CHAR
+          description: 'IF-MIB::ifPhysAddress.2. Source type in dump: STRING/OCTET STRING; index 2 is validated as eth0 in the supplied profile.'
+          tags:
+            - tag: component
+              value: system
+          inventory_link: MACADDRESS_A
+        - name: 'System: reboot detected'
+          type: CALCULATED
+          key: unifi.system.reboot.detected
+          delay: '{$UPDATE.NORMAL}'
+          history: 30d
+          trends: '0'
+          value_type: UNSIGNED
+          description: 'Derived only from the validated System: uptime item. Value is 1 for one collection interval when uptime decreases; otherwise 0.'
+          params: 'iif(change(//unifi.system.uptime)<0,1,0)'
+          tags:
+            - tag: component
+              value: health
+        - name: 'CPU: utilization'
+          type: SNMP_AGENT
+          snmp_oid: '1.3.6.1.2.1.25.3.3.1.2.196608'
+          key: unifi.cpu.util
+          delay: '{$UPDATE.NORMAL}'
+          history: 90d
+          value_type: UNSIGNED
+          units: '%'
+          description: 'HOST-RESOURCES-MIB::hrProcessorLoad.196608. Source type in dump: INTEGER; only one processor instance is returned.'
+          tags:
+            - tag: component
+              value: cpu
+        - name: 'CPU: load average, 1m (integer x100)'
+          type: SNMP_AGENT
+          snmp_oid: '1.3.6.1.4.1.2021.10.1.5.1'
+          key: unifi.cpu.load.1.int
+          delay: '{$UPDATE.NORMAL}'
+          history: 90d
+          value_type: UNSIGNED
+          description: 'UCD-SNMP-MIB::laLoadInt.1. Source type in dump: INTEGER; value is the 1-minute load multiplied by 100.'
+          tags:
+            - tag: component
+              value: cpu
+        - name: 'CPU: load average, 5m (integer x100)'
+          type: SNMP_AGENT
+          snmp_oid: '1.3.6.1.4.1.2021.10.1.5.2'
+          key: unifi.cpu.load.5.int
+          delay: '{$UPDATE.NORMAL}'
+          history: 90d
+          value_type: UNSIGNED
+          description: 'UCD-SNMP-MIB::laLoadInt.2. Source type in dump: INTEGER; value is the 5-minute load multiplied by 100.'
+          tags:
+            - tag: component
+              value: cpu
+        - name: 'CPU: load average, 15m (integer x100)'
+          type: SNMP_AGENT
+          snmp_oid: '1.3.6.1.4.1.2021.10.1.5.3'
+          key: unifi.cpu.load.15.int
+          delay: '{$UPDATE.NORMAL}'
+          history: 90d
+          value_type: UNSIGNED
+          description: 'UCD-SNMP-MIB::laLoadInt.3. Source type in dump: INTEGER; value is the 15-minute load multiplied by 100.'
+          tags:
+            - tag: component
+              value: cpu
+        - name: 'CPU: load average, 1m'
+          type: DEPENDENT
+          key: unifi.cpu.load.1
+          delay: '0'
+          history: 90d
+          value_type: FLOAT
+          description: 'Derived from the validated integer 1-minute load by exact division by 100.'
+          preprocessing:
+            - type: MULTIPLIER
+              parameters:
+                - '0.01'
+          master_item:
+            key: unifi.cpu.load.1.int
+          tags:
+            - tag: component
+              value: cpu
+        - name: 'CPU: load average, 5m'
+          type: DEPENDENT
+          key: unifi.cpu.load.5
+          delay: '0'
+          history: 90d
+          value_type: FLOAT
+          description: 'Derived from the validated integer 5-minute load by exact division by 100.'
+          preprocessing:
+            - type: MULTIPLIER
+              parameters:
+                - '0.01'
+          master_item:
+            key: unifi.cpu.load.5.int
+          tags:
+            - tag: component
+              value: cpu
+        - name: 'CPU: load average, 15m'
+          type: DEPENDENT
+          key: unifi.cpu.load.15
+          delay: '0'
+          history: 90d
+          value_type: FLOAT
+          description: 'Derived from the validated integer 15-minute load by exact division by 100.'
+          preprocessing:
+            - type: MULTIPLIER
+              parameters:
+                - '0.01'
+          master_item:
+            key: unifi.cpu.load.15.int
+          tags:
+            - tag: component
+              value: cpu
+        - name: 'Memory: total'
+          type: SNMP_AGENT
+          snmp_oid: '1.3.6.1.4.1.2021.4.5.0'
+          key: unifi.memory.total
+          delay: '{$UPDATE.NORMAL}'
+          history: 90d
+          value_type: UNSIGNED
+          units: B
+          description: 'UCD-SNMP-MIB::memTotalReal.0. Source type in dump: INTEGER kB; converted exactly to bytes.'
+          preprocessing:
+            - type: MULTIPLIER
+              parameters:
+                - '1024'
+          tags:
+            - tag: component
+              value: memory
+        - name: 'Memory: available'
+          type: SNMP_AGENT
+          snmp_oid: '1.3.6.1.4.1.2021.4.6.0'
+          key: unifi.memory.available
+          delay: '{$UPDATE.NORMAL}'
+          history: 90d
+          value_type: UNSIGNED
+          units: B
+          description: 'UCD-SNMP-MIB::memAvailReal.0. Source type in dump: INTEGER kB; converted exactly to bytes.'
+          preprocessing:
+            - type: MULTIPLIER
+              parameters:
+                - '1024'
+          tags:
+            - tag: component
+              value: memory
+        - name: 'Memory: cache'
+          type: SNMP_AGENT
+          snmp_oid: '1.3.6.1.4.1.2021.4.15.0'
+          key: unifi.memory.cache
+          delay: '{$UPDATE.NORMAL}'
+          history: 90d
+          value_type: UNSIGNED
+          units: B
+          description: 'UCD-SNMP-MIB::memCached.0. Source type in dump: INTEGER kB; converted exactly to bytes.'
+          preprocessing:
+            - type: MULTIPLIER
+              parameters:
+                - '1024'
+          tags:
+            - tag: component
+              value: memory
+        - name: 'Memory: buffer'
+          type: SNMP_AGENT
+          snmp_oid: '1.3.6.1.4.1.2021.4.14.0'
+          key: unifi.memory.buffer
+          delay: '{$UPDATE.NORMAL}'
+          history: 90d
+          value_type: UNSIGNED
+          units: B
+          description: 'UCD-SNMP-MIB::memBuffer.0. Source type in dump: INTEGER kB; converted exactly to bytes.'
+          preprocessing:
+            - type: MULTIPLIER
+              parameters:
+                - '1024'
+          tags:
+            - tag: component
+              value: memory
+        - name: 'Memory: used'
+          type: CALCULATED
+          key: unifi.memory.used
+          delay: '{$UPDATE.NORMAL}'
+          history: 90d
+          value_type: UNSIGNED
+          units: B
+          description: 'Calculated as total minus available RAM. It does not reclassify cache or buffer as free memory.'
+          params: 'last(//unifi.memory.total)-last(//unifi.memory.available)'
+          tags:
+            - tag: component
+              value: memory
+        - name: 'Memory: utilization'
+          type: CALCULATED
+          key: unifi.memory.util
+          delay: '{$UPDATE.NORMAL}'
+          history: 90d
+          value_type: FLOAT
+          units: '%'
+          description: 'Calculated as used RAM divided by total RAM multiplied by 100.'
+          params: '100*last(//unifi.memory.used)/last(//unifi.memory.total)'
+          tags:
+            - tag: component
+              value: memory
+        - name: 'Ethernet eth0: high speed'
+          type: SNMP_AGENT
+          snmp_oid: '1.3.6.1.2.1.31.1.1.1.15.2'
+          key: unifi.eth0.highspeed
+          delay: '{$UPDATE.NORMAL}'
+          history: 90d
+          value_type: UNSIGNED
+          units: Mbit/s
+          description: 'IF-MIB::ifHighSpeed.2. Source type in dump: Gauge32; eth0/index 2 reports 1000 Mbit/s.'
+          tags:
+            - tag: component
+              value: network
+        - name: 'Ethernet eth0: operational status'
+          type: SNMP_AGENT
+          snmp_oid: '1.3.6.1.2.1.2.2.1.8.2'
+          key: unifi.eth0.oper.status
+          delay: '{$UPDATE.NORMAL}'
+          history: 90d
+          value_type: UNSIGNED
+          valuemap:
+            name: 'UniFi AP: interface operational status'
+          description: 'IF-MIB::ifOperStatus.2. Source type in dump: INTEGER; eth0/index 2 is the validated Ethernet interface.'
+          tags:
+            - tag: component
+              value: network
+        - name: 'Ethernet eth0: inbound bytes'
+          type: SNMP_AGENT
+          snmp_oid: '1.3.6.1.2.1.31.1.1.1.6.2'
+          key: unifi.eth0.in.bytes
+          delay: '{$UPDATE.NORMAL}'
+          history: 90d
+          value_type: UNSIGNED
+          units: B
+          description: 'IF-MIB::ifHCInOctets.2. Source type in dump: Counter64 bytes.'
+          tags:
+            - tag: component
+              value: network
+        - name: 'Ethernet eth0: outbound bytes'
+          type: SNMP_AGENT
+          snmp_oid: '1.3.6.1.2.1.31.1.1.1.10.2'
+          key: unifi.eth0.out.bytes
+          delay: '{$UPDATE.NORMAL}'
+          history: 90d
+          value_type: UNSIGNED
+          units: B
+          description: 'IF-MIB::ifHCOutOctets.2. Source type in dump: Counter64 bytes.'
+          tags:
+            - tag: component
+              value: network
+        - name: 'Ethernet eth0: inbound throughput'
+          type: DEPENDENT
+          key: unifi.eth0.in.bits
+          delay: '0'
+          history: 90d
+          value_type: FLOAT
+          units: bps
+          description: 'Change per second of validated Counter64 inbound bytes, multiplied by 8.'
+          preprocessing:
+            - type: CHANGE_PER_SECOND
+            - type: MULTIPLIER
+              parameters:
+                - '8'
+          master_item:
+            key: unifi.eth0.in.bytes
+          tags:
+            - tag: component
+              value: network
+        - name: 'Ethernet eth0: outbound throughput'
+          type: DEPENDENT
+          key: unifi.eth0.out.bits
+          delay: '0'
+          history: 90d
+          value_type: FLOAT
+          units: bps
+          description: 'Change per second of validated Counter64 outbound bytes, multiplied by 8.'
+          preprocessing:
+            - type: CHANGE_PER_SECOND
+            - type: MULTIPLIER
+              parameters:
+                - '8'
+          master_item:
+            key: unifi.eth0.out.bytes
+          tags:
+            - tag: component
+              value: network
+        - name: 'Ethernet eth0: inbound errors'
+          type: SNMP_AGENT
+          snmp_oid: '1.3.6.1.2.1.2.2.1.14.2'
+          key: unifi.eth0.in.errors
+          delay: '{$UPDATE.NORMAL}'
+          history: 90d
+          value_type: UNSIGNED
+          description: 'IF-MIB::ifInErrors.2. Source type in dump: Counter32.'
+          tags:
+            - tag: component
+              value: network
+        - name: 'Ethernet eth0: outbound errors'
+          type: SNMP_AGENT
+          snmp_oid: '1.3.6.1.2.1.2.2.1.20.2'
+          key: unifi.eth0.out.errors
+          delay: '{$UPDATE.NORMAL}'
+          history: 90d
+          value_type: UNSIGNED
+          description: 'IF-MIB::ifOutErrors.2. Source type in dump: Counter32.'
+          tags:
+            - tag: component
+              value: network
+        - name: 'Ethernet eth0: inbound errors per second'
+          type: DEPENDENT
+          key: unifi.eth0.in.errors.rate
+          delay: '0'
+          history: 90d
+          value_type: FLOAT
+          description: 'Change per second of the validated inbound error Counter32.'
+          preprocessing:
+            - type: CHANGE_PER_SECOND
+          master_item:
+            key: unifi.eth0.in.errors
+          tags:
+            - tag: component
+              value: network
+        - name: 'Ethernet eth0: outbound errors per second'
+          type: DEPENDENT
+          key: unifi.eth0.out.errors.rate
+          delay: '0'
+          history: 90d
+          value_type: FLOAT
+          description: 'Change per second of the validated outbound error Counter32.'
+          preprocessing:
+            - type: CHANGE_PER_SECOND
+          master_item:
+            key: unifi.eth0.out.errors
+          tags:
+            - tag: component
+              value: network
+        - name: 'Ethernet eth0: inbound discards'
+          type: SNMP_AGENT
+          snmp_oid: '1.3.6.1.2.1.2.2.1.13.2'
+          key: unifi.eth0.in.discards
+          delay: '{$UPDATE.NORMAL}'
+          history: 90d
+          value_type: UNSIGNED
+          description: 'IF-MIB::ifInDiscards.2. Source type in dump: Counter32.'
+          tags:
+            - tag: component
+              value: network
+        - name: 'Ethernet eth0: outbound discards'
+          type: SNMP_AGENT
+          snmp_oid: '1.3.6.1.2.1.2.2.1.19.2'
+          key: unifi.eth0.out.discards
+          delay: '{$UPDATE.NORMAL}'
+          history: 90d
+          value_type: UNSIGNED
+          description: 'IF-MIB::ifOutDiscards.2. Source type in dump: Counter32.'
+          tags:
+            - tag: component
+              value: network
+        - name: 'Ethernet eth0: inbound discards per second'
+          type: DEPENDENT
+          key: unifi.eth0.in.discards.rate
+          delay: '0'
+          history: 90d
+          value_type: FLOAT
+          description: 'Change per second of the validated inbound discard Counter32.'
+          preprocessing:
+            - type: CHANGE_PER_SECOND
+          master_item:
+            key: unifi.eth0.in.discards
+          tags:
+            - tag: component
+              value: network
+        - name: 'Ethernet eth0: outbound discards per second'
+          type: DEPENDENT
+          key: unifi.eth0.out.discards.rate
+          delay: '0'
+          history: 90d
+          value_type: FLOAT
+          description: 'Change per second of the validated outbound discard Counter32.'
+          preprocessing:
+            - type: CHANGE_PER_SECOND
+          master_item:
+            key: unifi.eth0.out.discards
+          tags:
+            - tag: component
+              value: network
+        - name: 'Ethernet eth0: outbound queue length'
+          type: SNMP_AGENT
+          snmp_oid: '1.3.6.1.2.1.2.2.1.21.2'
+          key: unifi.eth0.out.queue
+          delay: '{$UPDATE.NORMAL}'
+          history: 90d
+          value_type: UNSIGNED
+          description: 'IF-MIB::ifOutQLen.2. Source type in dump: Gauge32; the dump does not state a unit.'
+          tags:
+            - tag: component
+              value: network
+        - name: 'Ethernet eth0: inbound utilization'
+          type: CALCULATED
+          key: unifi.eth0.in.util
+          delay: '{$UPDATE.NORMAL}'
+          history: 90d
+          value_type: FLOAT
+          units: '%'
+          description: 'Inbound throughput divided by validated ifHighSpeed in Mbit/s, multiplied by 100.'
+          params: '100*last(//unifi.eth0.in.bits)/(last(//unifi.eth0.highspeed)*1000000)'
+          tags:
+            - tag: component
+              value: network
+        - name: 'Ethernet eth0: outbound utilization'
+          type: CALCULATED
+          key: unifi.eth0.out.util
+          delay: '{$UPDATE.NORMAL}'
+          history: 90d
+          value_type: FLOAT
+          units: '%'
+          description: 'Outbound throughput divided by validated ifHighSpeed in Mbit/s, multiplied by 100.'
+          params: '100*last(//unifi.eth0.out.bits)/(last(//unifi.eth0.highspeed)*1000000)'
+          tags:
+            - tag: component
+              value: network
+        - name: 'Health: AP score'
+          type: CALCULATED
+          key: unifi.health.score
+          delay: '{$UPDATE.NORMAL}'
+          history: 90d
+          value_type: FLOAT
+          units: '%'
+          description: '0-100 derived score, not an SNMP sensor. It combines CPU, RAM, eth0 utilization, errors, discards, queue depth and reboot detection. Weight macros must total 100.'
+          params: '100-(iif(avg(//unifi.cpu.util,{$HEALTH.PERIOD})>100,100,avg(//unifi.cpu.util,{$HEALTH.PERIOD}))*{$HEALTH.CPU.WEIGHT}/100)-(iif(avg(//unifi.memory.util,{$HEALTH.PERIOD})>100,100,avg(//unifi.memory.util,{$HEALTH.PERIOD}))*{$HEALTH.RAM.WEIGHT}/100)-(iif((max(//unifi.eth0.in.util,{$HEALTH.PERIOD})+max(//unifi.eth0.out.util,{$HEALTH.PERIOD}))>100,100,(max(//unifi.eth0.in.util,{$HEALTH.PERIOD})+max(//unifi.eth0.out.util,{$HEALTH.PERIOD})))*{$HEALTH.UTIL.WEIGHT}/100)-(iif((max(//unifi.eth0.in.errors.rate,{$HEALTH.PERIOD})+max(//unifi.eth0.out.errors.rate,{$HEALTH.PERIOD}))>{$HEALTH.ERRORS.MAX},100,100*(max(//unifi.eth0.in.errors.rate,{$HEALTH.PERIOD})+max(//unifi.eth0.out.errors.rate,{$HEALTH.PERIOD}))/{$HEALTH.ERRORS.MAX})*{$HEALTH.ERRORS.WEIGHT}/100)-(iif((max(//unifi.eth0.in.discards.rate,{$HEALTH.PERIOD})+max(//unifi.eth0.out.discards.rate,{$HEALTH.PERIOD}))>{$HEALTH.DISCARDS.MAX},100,100*(max(//unifi.eth0.in.discards.rate,{$HEALTH.PERIOD})+max(//unifi.eth0.out.discards.rate,{$HEALTH.PERIOD}))/{$HEALTH.DISCARDS.MAX})*{$HEALTH.DISCARDS.WEIGHT}/100)-(iif(avg(//unifi.eth0.out.queue,{$HEALTH.PERIOD})>{$HEALTH.QUEUE.MAX},100,100*avg(//unifi.eth0.out.queue,{$HEALTH.PERIOD})/{$HEALTH.QUEUE.MAX})*{$HEALTH.QUEUE.WEIGHT}/100)-(100*max(//unifi.system.reboot.detected,{$HEALTH.PERIOD})*{$HEALTH.REBOOT.WEIGHT}/100)'
+          tags:
+            - tag: component
+              value: health
+        - name: 'Health: thermal stress index'
+          type: CALCULATED
+          key: unifi.thermal.stress.index
+          delay: '{$UPDATE.NORMAL}'
+          history: 90d
+          value_type: FLOAT
+          units: '%'
+          description: '0-100 probabilistic workload index, not temperature. It uses sustained CPU, RAM, eth0 utilization, queue, errors, discards and reboot events. Weight macros must total 100.'
+          params: '(iif(avg(//unifi.cpu.util,{$THERMAL.PERIOD})>100,100,avg(//unifi.cpu.util,{$THERMAL.PERIOD}))*{$THERMAL.CPU.WEIGHT}/100)+(iif(avg(//unifi.memory.util,{$THERMAL.PERIOD})>100,100,avg(//unifi.memory.util,{$THERMAL.PERIOD}))*{$THERMAL.RAM.WEIGHT}/100)+(iif((max(//unifi.eth0.in.util,{$THERMAL.PERIOD})+max(//unifi.eth0.out.util,{$THERMAL.PERIOD}))>100,100,(max(//unifi.eth0.in.util,{$THERMAL.PERIOD})+max(//unifi.eth0.out.util,{$THERMAL.PERIOD})))*{$THERMAL.UTIL.WEIGHT}/100)+(iif(avg(//unifi.eth0.out.queue,{$THERMAL.PERIOD})>{$THERMAL.QUEUE.MAX},100,100*avg(//unifi.eth0.out.queue,{$THERMAL.PERIOD})/{$THERMAL.QUEUE.MAX})*{$THERMAL.QUEUE.WEIGHT}/100)+(iif((max(//unifi.eth0.in.errors.rate,{$THERMAL.PERIOD})+max(//unifi.eth0.out.errors.rate,{$THERMAL.PERIOD}))>{$THERMAL.ERRORS.MAX},100,100*(max(//unifi.eth0.in.errors.rate,{$THERMAL.PERIOD})+max(//unifi.eth0.out.errors.rate,{$THERMAL.PERIOD}))/{$THERMAL.ERRORS.MAX})*{$THERMAL.ERRORS.WEIGHT}/100)+(iif((max(//unifi.eth0.in.discards.rate,{$THERMAL.PERIOD})+max(//unifi.eth0.out.discards.rate,{$THERMAL.PERIOD}))>{$THERMAL.DISCARDS.MAX},100,100*(max(//unifi.eth0.in.discards.rate,{$THERMAL.PERIOD})+max(//unifi.eth0.out.discards.rate,{$THERMAL.PERIOD}))/{$THERMAL.DISCARDS.MAX})*{$THERMAL.DISCARDS.WEIGHT}/100)+(100*max(//unifi.system.reboot.detected,{$THERMAL.PERIOD})*{$THERMAL.REBOOT.WEIGHT}/100)'
+          tags:
+            - tag: component
+              value: health
+        - name: 'Network: link delivery score'
+          type: CALCULATED
+          key: unifi.link.delivery.score
+          delay: '{$UPDATE.NORMAL}'
+          history: 90d
+          value_type: FLOAT
+          units: '%'
+          description: '0-100 quality score for validated Ethernet eth0. It measures delivery quality, not an SNMP sensor. Weight macros must total 100; score is forced to 0 when eth0 is not operationally up.'
+          params: 'iif(last(//unifi.eth0.oper.status)=1,100-(iif((max(//unifi.eth0.in.util,{$LINK.SCORE.PERIOD})+max(//unifi.eth0.out.util,{$LINK.SCORE.PERIOD}))>100,100,(max(//unifi.eth0.in.util,{$LINK.SCORE.PERIOD})+max(//unifi.eth0.out.util,{$LINK.SCORE.PERIOD})))*{$LINK.SCORE.UTIL.WEIGHT}/100)-(iif((max(//unifi.eth0.in.errors.rate,{$LINK.SCORE.PERIOD})+max(//unifi.eth0.out.errors.rate,{$LINK.SCORE.PERIOD}))>{$LINK.SCORE.ERRORS.MAX},100,100*(max(//unifi.eth0.in.errors.rate,{$LINK.SCORE.PERIOD})+max(//unifi.eth0.out.errors.rate,{$LINK.SCORE.PERIOD}))/{$LINK.SCORE.ERRORS.MAX})*{$LINK.SCORE.ERRORS.WEIGHT}/100)-(iif((max(//unifi.eth0.in.discards.rate,{$LINK.SCORE.PERIOD})+max(//unifi.eth0.out.discards.rate,{$LINK.SCORE.PERIOD}))>{$LINK.SCORE.DISCARDS.MAX},100,100*(max(//unifi.eth0.in.discards.rate,{$LINK.SCORE.PERIOD})+max(//unifi.eth0.out.discards.rate,{$LINK.SCORE.PERIOD}))/{$LINK.SCORE.DISCARDS.MAX})*{$LINK.SCORE.DISCARDS.WEIGHT}/100)-(iif(avg(//unifi.eth0.out.queue,{$LINK.SCORE.PERIOD})>{$LINK.SCORE.QUEUE.MAX},100,100*avg(//unifi.eth0.out.queue,{$LINK.SCORE.PERIOD})/{$LINK.SCORE.QUEUE.MAX})*{$LINK.SCORE.QUEUE.WEIGHT}/100),0)'
+          tags:
+            - tag: component
+              value: network
+      discovery_rules:
+        - name: 'Network interfaces discovery'
+          type: SNMP_AGENT
+          snmp_oid: 'discovery[{#IFDESCR},1.3.6.1.2.1.2.2.1.2]'
+          key: unifi.interface.discovery
+          delay: '{$DISCOVERY.INTERVAL}'
+          description: 'IF-MIB::ifDescr discovery. The filter admits only the validated interface naming families eth*, wifi*, wifi*ap* and br*.'
+          filter:
+            evaltype: AND
+            conditions:
+              - macro: '{#IFDESCR}'
+                value: '^(eth[0-9]+|wifi[0-9]+|wifi[0-9]+ap[0-9]+|br[0-9]+)$'
+                formulaid: A
+          item_prototypes:
+            - name: 'Network interface {#IFDESCR}: description'
+              type: SNMP_AGENT
+              snmp_oid: '1.3.6.1.2.1.2.2.1.2.{#SNMPINDEX}'
+              key: 'unifi.if.descr[{#SNMPINDEX}]'
+              delay: '{$UPDATE.SLOW}'
+              history: 90d
+              trends: '0'
+              value_type: CHAR
+              description: 'IF-MIB::ifDescr. Source type in dump: STRING. Used as the LLD identity.'
+              tags:
+                - tag: component
+                  value: network
+            - name: 'Network interface {#IFDESCR}: alias'
+              type: SNMP_AGENT
+              snmp_oid: '1.3.6.1.2.1.31.1.1.1.18.{#SNMPINDEX}'
+              key: 'unifi.if.alias[{#SNMPINDEX}]'
+              delay: '{$UPDATE.SLOW}'
+              history: 90d
+              trends: '0'
+              value_type: CHAR
+              description: 'IF-MIB::ifAlias. Source type in dump: STRING.'
+              tags:
+                - tag: component
+                  value: network
+            - name: 'Network interface {#IFDESCR}: MAC address'
+              type: SNMP_AGENT
+              snmp_oid: '1.3.6.1.2.1.2.2.1.6.{#SNMPINDEX}'
+              key: 'unifi.if.mac[{#SNMPINDEX}]'
+              delay: '{$UPDATE.SLOW}'
+              history: 90d
+              trends: '0'
+              value_type: CHAR
+              description: 'IF-MIB::ifPhysAddress. Source type in dump: STRING/OCTET STRING.'
+              tags:
+                - tag: component
+                  value: network
+            - name: 'Network interface {#IFDESCR}: type'
+              type: SNMP_AGENT
+              snmp_oid: '1.3.6.1.2.1.2.2.1.3.{#SNMPINDEX}'
+              key: 'unifi.if.type[{#SNMPINDEX}]'
+              delay: '{$UPDATE.SLOW}'
+              history: 90d
+              value_type: UNSIGNED
+              valuemap:
+                name: 'UniFi AP: interface type'
+              description: 'IF-MIB::ifType. Source type in dump: INTEGER.'
+              tags:
+                - tag: component
+                  value: network
+            - name: 'Network interface {#IFDESCR}: speed'
+              type: SNMP_AGENT
+              snmp_oid: '1.3.6.1.2.1.2.2.1.5.{#SNMPINDEX}'
+              key: 'unifi.if.speed[{#SNMPINDEX}]'
+              delay: '{$UPDATE.NORMAL}'
+              history: 90d
+              value_type: UNSIGNED
+              units: bps
+              description: 'IF-MIB::ifSpeed. Source type in dump: Gauge32 bit/s.'
+              tags:
+                - tag: component
+                  value: network
+            - name: 'Network interface {#IFDESCR}: high speed'
+              type: SNMP_AGENT
+              snmp_oid: '1.3.6.1.2.1.31.1.1.1.15.{#SNMPINDEX}'
+              key: 'unifi.if.highspeed[{#SNMPINDEX}]'
+              delay: '{$UPDATE.NORMAL}'
+              history: 90d
+              value_type: UNSIGNED
+              units: Mbit/s
+              description: 'IF-MIB::ifHighSpeed. Source type in dump: Gauge32 Mbit/s.'
+              tags:
+                - tag: component
+                  value: network
+            - name: 'Network interface {#IFDESCR}: administrative status'
+              type: SNMP_AGENT
+              snmp_oid: '1.3.6.1.2.1.2.2.1.7.{#SNMPINDEX}'
+              key: 'unifi.if.admin.status[{#SNMPINDEX}]'
+              delay: '{$UPDATE.NORMAL}'
+              history: 90d
+              value_type: UNSIGNED
+              valuemap:
+                name: 'UniFi AP: interface administrative status'
+              description: 'IF-MIB::ifAdminStatus. Source type in dump: INTEGER.'
+              tags:
+                - tag: component
+                  value: network
+            - name: 'Network interface {#IFDESCR}: operational status'
+              type: SNMP_AGENT
+              snmp_oid: '1.3.6.1.2.1.2.2.1.8.{#SNMPINDEX}'
+              key: 'unifi.if.oper.status[{#SNMPINDEX}]'
+              delay: '{$UPDATE.NORMAL}'
+              history: 90d
+              value_type: UNSIGNED
+              valuemap:
+                name: 'UniFi AP: interface operational status'
+              description: 'IF-MIB::ifOperStatus. Source type in dump: INTEGER.'
+              tags:
+                - tag: component
+                  value: network
+            - name: 'Network interface {#IFDESCR}: inbound bytes'
+              type: SNMP_AGENT
+              snmp_oid: '1.3.6.1.2.1.31.1.1.1.6.{#SNMPINDEX}'
+              key: 'unifi.if.in.bytes[{#SNMPINDEX}]'
+              delay: '{$UPDATE.NORMAL}'
+              history: 90d
+              value_type: UNSIGNED
+              units: B
+              description: 'IF-MIB::ifHCInOctets. Source type in dump: Counter64 bytes.'
+              tags:
+                - tag: component
+                  value: network
+            - name: 'Network interface {#IFDESCR}: outbound bytes'
+              type: SNMP_AGENT
+              snmp_oid: '1.3.6.1.2.1.31.1.1.1.10.{#SNMPINDEX}'
+              key: 'unifi.if.out.bytes[{#SNMPINDEX}]'
+              delay: '{$UPDATE.NORMAL}'
+              history: 90d
+              value_type: UNSIGNED
+              units: B
+              description: 'IF-MIB::ifHCOutOctets. Source type in dump: Counter64 bytes.'
+              tags:
+                - tag: component
+                  value: network
+            - name: 'Network interface {#IFDESCR}: inbound throughput'
+              type: DEPENDENT
+              key: 'unifi.if.in.bits[{#SNMPINDEX}]'
+              delay: '0'
+              history: 90d
+              value_type: FLOAT
+              units: bps
+              description: 'Change per second of inbound Counter64 bytes multiplied by 8.'
+              preprocessing:
+                - type: CHANGE_PER_SECOND
+                - type: MULTIPLIER
+                  parameters:
+                    - '8'
+              master_item:
+                key: 'unifi.if.in.bytes[{#SNMPINDEX}]'
+              tags:
+                - tag: component
+                  value: network
+            - name: 'Network interface {#IFDESCR}: outbound throughput'
+              type: DEPENDENT
+              key: 'unifi.if.out.bits[{#SNMPINDEX}]'
+              delay: '0'
+              history: 90d
+              value_type: FLOAT
+              units: bps
+              description: 'Change per second of outbound Counter64 bytes multiplied by 8.'
+              preprocessing:
+                - type: CHANGE_PER_SECOND
+                - type: MULTIPLIER
+                  parameters:
+                    - '8'
+              master_item:
+                key: 'unifi.if.out.bytes[{#SNMPINDEX}]'
+              tags:
+                - tag: component
+                  value: network
+            - name: 'Network interface {#IFDESCR}: inbound unicast packets'
+              type: SNMP_AGENT
+              snmp_oid: '1.3.6.1.2.1.31.1.1.1.7.{#SNMPINDEX}'
+              key: 'unifi.if.in.ucast[{#SNMPINDEX}]'
+              delay: '{$UPDATE.NORMAL}'
+              history: 90d
+              value_type: UNSIGNED
+              description: 'IF-MIB::ifHCInUcastPkts. Source type in dump: Counter64.'
+              tags:
+                - tag: component
+                  value: network
+            - name: 'Network interface {#IFDESCR}: outbound unicast packets'
+              type: SNMP_AGENT
+              snmp_oid: '1.3.6.1.2.1.31.1.1.1.11.{#SNMPINDEX}'
+              key: 'unifi.if.out.ucast[{#SNMPINDEX}]'
+              delay: '{$UPDATE.NORMAL}'
+              history: 90d
+              value_type: UNSIGNED
+              description: 'IF-MIB::ifHCOutUcastPkts. Source type in dump: Counter64.'
+              tags:
+                - tag: component
+                  value: network
+            - name: 'Network interface {#IFDESCR}: inbound multicast packets'
+              type: SNMP_AGENT
+              snmp_oid: '1.3.6.1.2.1.31.1.1.1.8.{#SNMPINDEX}'
+              key: 'unifi.if.in.multicast[{#SNMPINDEX}]'
+              delay: '{$UPDATE.NORMAL}'
+              history: 90d
+              value_type: UNSIGNED
+              description: 'IF-MIB::ifHCInMulticastPkts. Source type in dump: Counter64.'
+              tags:
+                - tag: component
+                  value: network
+            - name: 'Network interface {#IFDESCR}: outbound multicast packets'
+              type: SNMP_AGENT
+              snmp_oid: '1.3.6.1.2.1.31.1.1.1.12.{#SNMPINDEX}'
+              key: 'unifi.if.out.multicast[{#SNMPINDEX}]'
+              delay: '{$UPDATE.NORMAL}'
+              history: 90d
+              value_type: UNSIGNED
+              description: 'IF-MIB::ifHCOutMulticastPkts. Source type in dump: Counter64.'
+              tags:
+                - tag: component
+                  value: network
+            - name: 'Network interface {#IFDESCR}: inbound broadcast packets'
+              type: SNMP_AGENT
+              snmp_oid: '1.3.6.1.2.1.31.1.1.1.9.{#SNMPINDEX}'
+              key: 'unifi.if.in.broadcast[{#SNMPINDEX}]'
+              delay: '{$UPDATE.NORMAL}'
+              history: 90d
+              value_type: UNSIGNED
+              description: 'IF-MIB::ifHCInBroadcastPkts. Source type in dump: Counter64.'
+              tags:
+                - tag: component
+                  value: network
+            - name: 'Network interface {#IFDESCR}: outbound broadcast packets'
+              type: SNMP_AGENT
+              snmp_oid: '1.3.6.1.2.1.31.1.1.1.13.{#SNMPINDEX}'
+              key: 'unifi.if.out.broadcast[{#SNMPINDEX}]'
+              delay: '{$UPDATE.NORMAL}'
+              history: 90d
+              value_type: UNSIGNED
+              description: 'IF-MIB::ifHCOutBroadcastPkts. Source type in dump: Counter64.'
+              tags:
+                - tag: component
+                  value: network
+            - name: 'Network interface {#IFDESCR}: inbound errors'
+              type: SNMP_AGENT
+              snmp_oid: '1.3.6.1.2.1.2.2.1.14.{#SNMPINDEX}'
+              key: 'unifi.if.in.errors[{#SNMPINDEX}]'
+              delay: '{$UPDATE.NORMAL}'
+              history: 90d
+              value_type: UNSIGNED
+              description: 'IF-MIB::ifInErrors. Source type in dump: Counter32.'
+              tags:
+                - tag: component
+                  value: network
+            - name: 'Network interface {#IFDESCR}: outbound errors'
+              type: SNMP_AGENT
+              snmp_oid: '1.3.6.1.2.1.2.2.1.20.{#SNMPINDEX}'
+              key: 'unifi.if.out.errors[{#SNMPINDEX}]'
+              delay: '{$UPDATE.NORMAL}'
+              history: 90d
+              value_type: UNSIGNED
+              description: 'IF-MIB::ifOutErrors. Source type in dump: Counter32.'
+              tags:
+                - tag: component
+                  value: network
+            - name: 'Network interface {#IFDESCR}: inbound errors per second'
+              type: DEPENDENT
+              key: 'unifi.if.in.errors.rate[{#SNMPINDEX}]'
+              delay: '0'
+              history: 90d
+              value_type: FLOAT
+              description: 'Change per second of validated inbound error Counter32.'
+              preprocessing:
+                - type: CHANGE_PER_SECOND
+              master_item:
+                key: 'unifi.if.in.errors[{#SNMPINDEX}]'
+              tags:
+                - tag: component
+                  value: network
+            - name: 'Network interface {#IFDESCR}: outbound errors per second'
+              type: DEPENDENT
+              key: 'unifi.if.out.errors.rate[{#SNMPINDEX}]'
+              delay: '0'
+              history: 90d
+              value_type: FLOAT
+              description: 'Change per second of validated outbound error Counter32.'
+              preprocessing:
+                - type: CHANGE_PER_SECOND
+              master_item:
+                key: 'unifi.if.out.errors[{#SNMPINDEX}]'
+              tags:
+                - tag: component
+                  value: network
+            - name: 'Network interface {#IFDESCR}: inbound discards'
+              type: SNMP_AGENT
+              snmp_oid: '1.3.6.1.2.1.2.2.1.13.{#SNMPINDEX}'
+              key: 'unifi.if.in.discards[{#SNMPINDEX}]'
+              delay: '{$UPDATE.NORMAL}'
+              history: 90d
+              value_type: UNSIGNED
+              description: 'IF-MIB::ifInDiscards. Source type in dump: Counter32.'
+              tags:
+                - tag: component
+                  value: network
+            - name: 'Network interface {#IFDESCR}: outbound discards'
+              type: SNMP_AGENT
+              snmp_oid: '1.3.6.1.2.1.2.2.1.19.{#SNMPINDEX}'
+              key: 'unifi.if.out.discards[{#SNMPINDEX}]'
+              delay: '{$UPDATE.NORMAL}'
+              history: 90d
+              value_type: UNSIGNED
+              description: 'IF-MIB::ifOutDiscards. Source type in dump: Counter32.'
+              tags:
+                - tag: component
+                  value: network
+            - name: 'Network interface {#IFDESCR}: inbound discards per second'
+              type: DEPENDENT
+              key: 'unifi.if.in.discards.rate[{#SNMPINDEX}]'
+              delay: '0'
+              history: 90d
+              value_type: FLOAT
+              description: 'Change per second of validated inbound discard Counter32.'
+              preprocessing:
+                - type: CHANGE_PER_SECOND
+              master_item:
+                key: 'unifi.if.in.discards[{#SNMPINDEX}]'
+              tags:
+                - tag: component
+                  value: network
+            - name: 'Network interface {#IFDESCR}: outbound discards per second'
+              type: DEPENDENT
+              key: 'unifi.if.out.discards.rate[{#SNMPINDEX}]'
+              delay: '0'
+              history: 90d
+              value_type: FLOAT
+              description: 'Change per second of validated outbound discard Counter32.'
+              preprocessing:
+                - type: CHANGE_PER_SECOND
+              master_item:
+                key: 'unifi.if.out.discards[{#SNMPINDEX}]'
+              tags:
+                - tag: component
+                  value: network
+            - name: 'Network interface {#IFDESCR}: outbound queue length'
+              type: SNMP_AGENT
+              snmp_oid: '1.3.6.1.2.1.2.2.1.21.{#SNMPINDEX}'
+              key: 'unifi.if.out.queue[{#SNMPINDEX}]'
+              delay: '{$UPDATE.NORMAL}'
+              history: 90d
+              value_type: UNSIGNED
+              description: 'IF-MIB::ifOutQLen. Source type in dump: Gauge32; the dump does not state a unit.'
+              tags:
+                - tag: component
+                  value: network
+            - name: 'Network interface {#IFDESCR}: outbound queue change'
+              type: DEPENDENT
+              key: 'unifi.if.out.queue.change[{#SNMPINDEX}]'
+              delay: '0'
+              history: 90d
+              value_type: FLOAT
+              description: 'Simple change of validated outbound queue Gauge32 between polls.'
+              preprocessing:
+                - type: SIMPLE_CHANGE
+              master_item:
+                key: 'unifi.if.out.queue[{#SNMPINDEX}]'
+              tags:
+                - tag: component
+                  value: network
+            - name: 'Network interface {#IFDESCR}: inbound utilization'
+              type: CALCULATED
+              key: 'unifi.if.in.util[{#SNMPINDEX}]'
+              delay: '{$UPDATE.NORMAL}'
+              history: 90d
+              value_type: FLOAT
+              units: '%'
+              description: 'Inbound throughput divided by ifHighSpeed. Interfaces reporting zero high speed return an unsupported calculation rather than an estimated capacity.'
+              params: '100*last(//unifi.if.in.bits[{#SNMPINDEX}])/(last(//unifi.if.highspeed[{#SNMPINDEX}])*1000000)'
+              tags:
+                - tag: component
+                  value: network
+            - name: 'Network interface {#IFDESCR}: outbound utilization'
+              type: CALCULATED
+              key: 'unifi.if.out.util[{#SNMPINDEX}]'
+              delay: '{$UPDATE.NORMAL}'
+              history: 90d
+              value_type: FLOAT
+              units: '%'
+              description: 'Outbound throughput divided by ifHighSpeed. Interfaces reporting zero high speed return an unsupported calculation rather than an estimated capacity.'
+              params: '100*last(//unifi.if.out.bits[{#SNMPINDEX}])/(last(//unifi.if.highspeed[{#SNMPINDEX}])*1000000)'
+              tags:
+                - tag: component
+                  value: network
+          trigger_prototypes:
+            - name: 'Interface {#IFDESCR}: operationally down'
+              expression: 'min(/Template UniFi UAP-AC-Pro-Gen2 by SNMP/unifi.if.oper.status[{#SNMPINDEX}],5m)=2 and last(/Template UniFi UAP-AC-Pro-Gen2 by SNMP/unifi.if.admin.status[{#SNMPINDEX}])=1'
+              recovery_mode: RECOVERY_EXPRESSION
+              recovery_expression: 'max(/Template UniFi UAP-AC-Pro-Gen2 by SNMP/unifi.if.oper.status[{#SNMPINDEX}],5m)=1'
+              priority: HIGH
+              description: 'Objective: identify an interface that remains operationally down while administratively up. Recovery requires five minutes with operational status up.'
+              tags:
+                - tag: scope
+                  value: availability
+            - name: 'Interface {#IFDESCR}: administratively down'
+              expression: 'min(/Template UniFi UAP-AC-Pro-Gen2 by SNMP/unifi.if.admin.status[{#SNMPINDEX}],{$INTERFACE.STATUS.PERIOD})=2'
+              recovery_mode: RECOVERY_EXPRESSION
+              recovery_expression: 'max(/Template UniFi UAP-AC-Pro-Gen2 by SNMP/unifi.if.admin.status[{#SNMPINDEX}],{$INTERFACE.STATUS.PERIOD})=1'
+              priority: WARNING
+              description: 'Objective: report a sustained administrative disable. Period and recovery are configurable.'
+              tags:
+                - tag: scope
+                  value: availability
+            - name: 'Interface {#IFDESCR}: error rate high'
+              expression: 'max(/Template UniFi UAP-AC-Pro-Gen2 by SNMP/unifi.if.in.errors.rate[{#SNMPINDEX}],5m)>{$LINK.ERRORS.MAX} or max(/Template UniFi UAP-AC-Pro-Gen2 by SNMP/unifi.if.out.errors.rate[{#SNMPINDEX}],5m)>{$LINK.ERRORS.MAX}'
+              recovery_mode: RECOVERY_EXPRESSION
+              recovery_expression: 'max(/Template UniFi UAP-AC-Pro-Gen2 by SNMP/unifi.if.in.errors.rate[{#SNMPINDEX}],5m)<{$LINK.ERRORS.RECOVERY} and max(/Template UniFi UAP-AC-Pro-Gen2 by SNMP/unifi.if.out.errors.rate[{#SNMPINDEX}],5m)<{$LINK.ERRORS.RECOVERY}'
+              priority: WARNING
+              description: 'Objective: detect increased IF-MIB error counters after conversion to errors per second. Recovery uses lower configurable thresholds.'
+              tags:
+                - tag: scope
+                  value: quality
+            - name: 'Interface {#IFDESCR}: discard rate high'
+              expression: 'max(/Template UniFi UAP-AC-Pro-Gen2 by SNMP/unifi.if.in.discards.rate[{#SNMPINDEX}],5m)>{$LINK.DISCARDS.MAX} or max(/Template UniFi UAP-AC-Pro-Gen2 by SNMP/unifi.if.out.discards.rate[{#SNMPINDEX}],5m)>{$LINK.DISCARDS.MAX}'
+              recovery_mode: RECOVERY_EXPRESSION
+              recovery_expression: 'max(/Template UniFi UAP-AC-Pro-Gen2 by SNMP/unifi.if.in.discards.rate[{#SNMPINDEX}],5m)<{$LINK.DISCARDS.RECOVERY} and max(/Template UniFi UAP-AC-Pro-Gen2 by SNMP/unifi.if.out.discards.rate[{#SNMPINDEX}],5m)<{$LINK.DISCARDS.RECOVERY}'
+              priority: WARNING
+              description: 'Objective: detect increased IF-MIB discard counters after conversion to discards per second. Recovery uses lower configurable thresholds.'
+              tags:
+                - tag: scope
+                  value: quality
+            - name: 'Interface {#IFDESCR}: utilization high'
+              expression: 'max(/Template UniFi UAP-AC-Pro-Gen2 by SNMP/unifi.if.in.util[{#SNMPINDEX}],5m)>{$INTERFACE.UTIL.MAX} or max(/Template UniFi UAP-AC-Pro-Gen2 by SNMP/unifi.if.out.util[{#SNMPINDEX}],5m)>{$INTERFACE.UTIL.MAX}'
+              recovery_mode: RECOVERY_EXPRESSION
+              recovery_expression: 'max(/Template UniFi UAP-AC-Pro-Gen2 by SNMP/unifi.if.in.util[{#SNMPINDEX}],5m)<{$INTERFACE.UTIL.RECOVERY} and max(/Template UniFi UAP-AC-Pro-Gen2 by SNMP/unifi.if.out.util[{#SNMPINDEX}],5m)<{$INTERFACE.UTIL.RECOVERY}'
+              priority: WARNING
+              description: 'Objective: detect sustained utilization on interfaces that report a nonzero IF-MIB high speed. Zero-speed interfaces remain unsupported for utilization.'
+              tags:
+                - tag: scope
+                  value: capacity
+            - name: 'Interface {#IFDESCR}: output queue elevated'
+              expression: 'min(/Template UniFi UAP-AC-Pro-Gen2 by SNMP/unifi.if.out.queue[{#SNMPINDEX}],{$INTERFACE.QUEUE.PERIOD})>{$INTERFACE.QUEUE.MAX}'
+              recovery_mode: RECOVERY_EXPRESSION
+              recovery_expression: 'max(/Template UniFi UAP-AC-Pro-Gen2 by SNMP/unifi.if.out.queue[{#SNMPINDEX}],{$INTERFACE.QUEUE.PERIOD})<{$INTERFACE.QUEUE.RECOVERY}'
+              priority: WARNING
+              description: 'Objective: detect a persistent elevated ifOutQLen Gauge32. The dump supplies no queue unit; the threshold is fully configurable.'
+              tags:
+                - tag: scope
+                  value: quality
+            - name: 'Interface {#IFDESCR}: output queue growing'
+              expression: 'min(/Template UniFi UAP-AC-Pro-Gen2 by SNMP/unifi.if.out.queue.change[{#SNMPINDEX}],{$INTERFACE.QUEUE.GROWTH.PERIOD})>{$INTERFACE.QUEUE.GROWTH.MAX}'
+              recovery_mode: RECOVERY_EXPRESSION
+              recovery_expression: 'max(/Template UniFi UAP-AC-Pro-Gen2 by SNMP/unifi.if.out.queue.change[{#SNMPINDEX}],{$INTERFACE.QUEUE.GROWTH.PERIOD})<{$INTERFACE.QUEUE.GROWTH.RECOVERY}'
+              priority: WARNING
+              description: 'Objective: detect sustained positive simple changes in the validated ifOutQLen Gauge32. The growth amount, period and recovery threshold are configurable.'
+              tags:
+                - tag: scope
+                  value: quality
+          graph_prototypes:
+            - name: 'Network interface {#IFDESCR}: throughput'
+              graph_items:
+                - color: '199C0D'
+                  item:
+                    host: 'Template UniFi UAP-AC-Pro-Gen2 by SNMP'
+                    key: 'unifi.if.in.bits[{#SNMPINDEX}]'
+                - sortorder: '1'
+                  color: '0040FF'
+                  item:
+                    host: 'Template UniFi UAP-AC-Pro-Gen2 by SNMP'
+                    key: 'unifi.if.out.bits[{#SNMPINDEX}]'
+            - name: 'Network interface {#IFDESCR}: errors and discards'
+              graph_items:
+                - color: 'FF0000'
+                  item:
+                    host: 'Template UniFi UAP-AC-Pro-Gen2 by SNMP'
+                    key: 'unifi.if.in.errors.rate[{#SNMPINDEX}]'
+                - sortorder: '1'
+                  color: 'FF8000'
+                  item:
+                    host: 'Template UniFi UAP-AC-Pro-Gen2 by SNMP'
+                    key: 'unifi.if.out.errors.rate[{#SNMPINDEX}]'
+                - sortorder: '2'
+                  color: '8000FF'
+                  item:
+                    host: 'Template UniFi UAP-AC-Pro-Gen2 by SNMP'
+                    key: 'unifi.if.in.discards.rate[{#SNMPINDEX}]'
+                - sortorder: '3'
+                  color: 'C0C000'
+                  item:
+                    host: 'Template UniFi UAP-AC-Pro-Gen2 by SNMP'
+                    key: 'unifi.if.out.discards.rate[{#SNMPINDEX}]'
+            - name: 'Network interface {#IFDESCR}: utilization and queue'
+              graph_items:
+                - color: '199C0D'
+                  item:
+                    host: 'Template UniFi UAP-AC-Pro-Gen2 by SNMP'
+                    key: 'unifi.if.in.util[{#SNMPINDEX}]'
+                - sortorder: '1'
+                  color: '0040FF'
+                  item:
+                    host: 'Template UniFi UAP-AC-Pro-Gen2 by SNMP'
+                    key: 'unifi.if.out.util[{#SNMPINDEX}]'
+                - sortorder: '2'
+                  color: 'FF8000'
+                  item:
+                    host: 'Template UniFi UAP-AC-Pro-Gen2 by SNMP'
+                    key: 'unifi.if.out.queue[{#SNMPINDEX}]'
+      triggers:
+        - name: 'SNMP: no validated data received'
+          expression: 'nodata(/Template UniFi UAP-AC-Pro-Gen2 by SNMP/unifi.system.uptime,{$SNMP.NODATA})=1'
+          priority: HIGH
+          description: 'Objective: detect unavailable SNMP collection using the validated uptime item. Recovery is automatic when data resumes.'
+          tags:
+            - tag: scope
+              value: availability
+        - name: 'CPU: utilization abnormal'
+          expression: 'avg(/Template UniFi UAP-AC-Pro-Gen2 by SNMP/unifi.cpu.util,5m)>{$CPU.ABNORMAL.MAX}'
+          recovery_mode: RECOVERY_EXPRESSION
+          recovery_expression: 'avg(/Template UniFi UAP-AC-Pro-Gen2 by SNMP/unifi.cpu.util,5m)<{$CPU.ABNORMAL.RECOVERY}'
+          priority: INFO
+          description: 'Objective: identify CPU above the configurable early-warning level. Five-minute average and recovery threshold reduce alert flapping.'
+          tags:
+            - tag: scope
+              value: performance
+        - name: 'CPU: utilization high'
+          expression: 'avg(/Template UniFi UAP-AC-Pro-Gen2 by SNMP/unifi.cpu.util,{$CPU.HIGH.PERIOD})>{$CPU.MAX}'
+          recovery_mode: RECOVERY_EXPRESSION
+          recovery_expression: 'avg(/Template UniFi UAP-AC-Pro-Gen2 by SNMP/unifi.cpu.util,{$CPU.HIGH.PERIOD})<{$CPU.RECOVERY}'
+          priority: WARNING
+          description: 'Objective: identify sustained CPU pressure. Period and hysteresis thresholds are configurable.'
+          tags:
+            - tag: scope
+              value: performance
+        - name: 'CPU: utilization high sustained'
+          expression: 'min(/Template UniFi UAP-AC-Pro-Gen2 by SNMP/unifi.cpu.util,{$CPU.SUSTAIN.PERIOD})>{$CPU.MAX}'
+          recovery_mode: RECOVERY_EXPRESSION
+          recovery_expression: 'max(/Template UniFi UAP-AC-Pro-Gen2 by SNMP/unifi.cpu.util,{$CPU.SUSTAIN.PERIOD})<{$CPU.RECOVERY}'
+          priority: AVERAGE
+          description: 'Objective: identify CPU that remains above the high limit throughout the configured sustained period.'
+          tags:
+            - tag: scope
+              value: performance
+        - name: 'CPU: utilization critical'
+          expression: 'min(/Template UniFi UAP-AC-Pro-Gen2 by SNMP/unifi.cpu.util,5m)>{$CPU.CRIT}'
+          recovery_mode: RECOVERY_EXPRESSION
+          recovery_expression: 'max(/Template UniFi UAP-AC-Pro-Gen2 by SNMP/unifi.cpu.util,5m)<{$CPU.CRIT.RECOVERY}'
+          priority: HIGH
+          description: 'Objective: identify a persistently critical CPU condition. Recovery uses the lower critical recovery macro.'
+          tags:
+            - tag: scope
+              value: performance
+        - name: 'Memory: utilization high'
+          expression: 'avg(/Template UniFi UAP-AC-Pro-Gen2 by SNMP/unifi.memory.util,{$RAM.HIGH.PERIOD})>{$RAM.MAX}'
+          recovery_mode: RECOVERY_EXPRESSION
+          recovery_expression: 'avg(/Template UniFi UAP-AC-Pro-Gen2 by SNMP/unifi.memory.util,{$RAM.HIGH.PERIOD})<{$RAM.RECOVERY}'
+          priority: WARNING
+          description: 'Objective: identify sustained RAM utilization above the configurable high threshold.'
+          tags:
+            - tag: scope
+              value: performance
+        - name: 'Memory: utilization critical'
+          expression: 'min(/Template UniFi UAP-AC-Pro-Gen2 by SNMP/unifi.memory.util,5m)>{$RAM.CRIT}'
+          recovery_mode: RECOVERY_EXPRESSION
+          recovery_expression: 'max(/Template UniFi UAP-AC-Pro-Gen2 by SNMP/unifi.memory.util,5m)<{$RAM.CRIT.RECOVERY}'
+          priority: HIGH
+          description: 'Objective: identify RAM that remains at the configurable critical utilization threshold.'
+          tags:
+            - tag: scope
+              value: performance
+        - name: 'Memory: utilization saturated'
+          expression: 'min(/Template UniFi UAP-AC-Pro-Gen2 by SNMP/unifi.memory.util,{$RAM.SATURATION.PERIOD})>{$RAM.SATURATION.MAX}'
+          recovery_mode: RECOVERY_EXPRESSION
+          recovery_expression: 'max(/Template UniFi UAP-AC-Pro-Gen2 by SNMP/unifi.memory.util,{$RAM.SATURATION.PERIOD})<{$RAM.SATURATION.RECOVERY}'
+          priority: DISASTER
+          description: 'Objective: identify a sustained RAM saturation condition. The duration and thresholds are configurable.'
+          tags:
+            - tag: scope
+              value: performance
+        - name: 'System: reboot detected'
+          expression: 'last(/Template UniFi UAP-AC-Pro-Gen2 by SNMP/unifi.system.reboot.detected)=1'
+          priority: WARNING
+          description: 'Objective: report a detected decrease in validated sysUpTime. Recovery is automatic on the following non-reboot collection.'
+          tags:
+            - tag: scope
+              value: availability
+        - name: 'System: firmware changed'
+          expression: 'change(/Template UniFi UAP-AC-Pro-Gen2 by SNMP/unifi.system.firmware)<>0'
+          priority: INFO
+          description: 'Objective: report a change in the firmware text extracted from validated sysDescr. Recovery is automatic at the next unchanged poll.'
+          tags:
+            - tag: scope
+              value: inventory
+        - name: 'System: model changed'
+          expression: 'change(/Template UniFi UAP-AC-Pro-Gen2 by SNMP/unifi.system.model)<>0'
+          priority: INFO
+          description: 'Objective: report a change in the model text extracted from validated sysDescr. Recovery is automatic at the next unchanged poll.'
+          tags:
+            - tag: scope
+              value: inventory
+        - name: 'System: primary MAC address changed'
+          expression: 'change(/Template UniFi UAP-AC-Pro-Gen2 by SNMP/unifi.system.mac)<>0'
+          priority: WARNING
+          description: 'Objective: report a change in the validated eth0 MAC address. Recovery is automatic at the next unchanged poll.'
+          tags:
+            - tag: scope
+              value: inventory
+        - name: 'Ethernet eth0: negotiated speed below expected'
+          expression: 'min(/Template UniFi UAP-AC-Pro-Gen2 by SNMP/unifi.eth0.highspeed,5m)<{$ETHERNET.SPEED.MIN}'
+          recovery_mode: RECOVERY_EXPRESSION
+          recovery_expression: 'min(/Template UniFi UAP-AC-Pro-Gen2 by SNMP/unifi.eth0.highspeed,5m)>={$ETHERNET.SPEED.RECOVERY}'
+          priority: HIGH
+          description: 'Objective: detect eth0 speed below the configured Gigabit expectation. The validated sample reports 1000 Mbit/s.'
+          tags:
+            - tag: scope
+              value: capacity
+        - name: 'Ethernet eth0: utilization high'
+          expression: 'max(/Template UniFi UAP-AC-Pro-Gen2 by SNMP/unifi.eth0.in.util,5m)>{$INTERFACE.UTIL.MAX} or max(/Template UniFi UAP-AC-Pro-Gen2 by SNMP/unifi.eth0.out.util,5m)>{$INTERFACE.UTIL.MAX}'
+          recovery_mode: RECOVERY_EXPRESSION
+          recovery_expression: 'max(/Template UniFi UAP-AC-Pro-Gen2 by SNMP/unifi.eth0.in.util,5m)<{$INTERFACE.UTIL.RECOVERY} and max(/Template UniFi UAP-AC-Pro-Gen2 by SNMP/unifi.eth0.out.util,5m)<{$INTERFACE.UTIL.RECOVERY}'
+          priority: WARNING
+          description: 'Objective: identify sustained utilization near the validated eth0 nominal capacity.'
+          tags:
+            - tag: scope
+              value: capacity
+        - name: 'Ethernet eth0: link delivery degraded'
+          expression: 'max(/Template UniFi UAP-AC-Pro-Gen2 by SNMP/unifi.link.delivery.score,{$LINK.SCORE.PERIOD})<{$LINK.SCORE.WARN}'
+          recovery_mode: RECOVERY_EXPRESSION
+          recovery_expression: 'min(/Template UniFi UAP-AC-Pro-Gen2 by SNMP/unifi.link.delivery.score,{$LINK.SCORE.PERIOD})>{$LINK.SCORE.WARN.RECOVERY}'
+          priority: WARNING
+          description: 'Objective: report reduced link delivery quality from validated IF-MIB throughput, errors, discards and queue data.'
+          tags:
+            - tag: scope
+              value: capacity
+        - name: 'Ethernet eth0: link delivery critical'
+          expression: 'max(/Template UniFi UAP-AC-Pro-Gen2 by SNMP/unifi.link.delivery.score,{$LINK.SCORE.PERIOD})<{$LINK.SCORE.CRIT}'
+          recovery_mode: RECOVERY_EXPRESSION
+          recovery_expression: 'min(/Template UniFi UAP-AC-Pro-Gen2 by SNMP/unifi.link.delivery.score,{$LINK.SCORE.PERIOD})>{$LINK.SCORE.CRIT.RECOVERY}'
+          priority: HIGH
+          description: 'Objective: report critical link delivery quality. Score is a derived quality indicator, not a physical sensor.'
+          tags:
+            - tag: scope
+              value: capacity
+      graphs:
+        - name: 'CPU: utilization and load'
+          graph_items:
+            - color: '199C0D'
+              item:
+                host: 'Template UniFi UAP-AC-Pro-Gen2 by SNMP'
+                key: unifi.cpu.util
+            - sortorder: '1'
+              color: '0040FF'
+              item:
+                host: 'Template UniFi UAP-AC-Pro-Gen2 by SNMP'
+                key: unifi.cpu.load.1
+            - sortorder: '2'
+              color: '8000FF'
+              item:
+                host: 'Template UniFi UAP-AC-Pro-Gen2 by SNMP'
+                key: unifi.cpu.load.5
+            - sortorder: '3'
+              color: 'FF8000'
+              item:
+                host: 'Template UniFi UAP-AC-Pro-Gen2 by SNMP'
+                key: unifi.cpu.load.15
+        - name: 'Memory: utilization'
+          graph_items:
+            - color: '199C0D'
+              item:
+                host: 'Template UniFi UAP-AC-Pro-Gen2 by SNMP'
+                key: unifi.memory.util
+        - name: 'Ethernet eth0: throughput'
+          graph_items:
+            - color: '199C0D'
+              item:
+                host: 'Template UniFi UAP-AC-Pro-Gen2 by SNMP'
+                key: unifi.eth0.in.bits
+            - sortorder: '1'
+              color: '0040FF'
+              item:
+                host: 'Template UniFi UAP-AC-Pro-Gen2 by SNMP'
+                key: unifi.eth0.out.bits
+        - name: 'Ethernet eth0: utilization'
+          graph_items:
+            - color: '199C0D'
+              item:
+                host: 'Template UniFi UAP-AC-Pro-Gen2 by SNMP'
+                key: unifi.eth0.in.util
+            - sortorder: '1'
+              color: '0040FF'
+              item:
+                host: 'Template UniFi UAP-AC-Pro-Gen2 by SNMP'
+                key: unifi.eth0.out.util
+        - name: 'Ethernet eth0: errors, discards and queue'
+          graph_items:
+            - color: 'FF0000'
+              item:
+                host: 'Template UniFi UAP-AC-Pro-Gen2 by SNMP'
+                key: unifi.eth0.in.errors.rate
+            - sortorder: '1'
+              color: 'FF8000'
+              item:
+                host: 'Template UniFi UAP-AC-Pro-Gen2 by SNMP'
+                key: unifi.eth0.out.errors.rate
+            - sortorder: '2'
+              color: '8000FF'
+              item:
+                host: 'Template UniFi UAP-AC-Pro-Gen2 by SNMP'
+                key: unifi.eth0.in.discards.rate
+            - sortorder: '3'
+              color: 'C0C000'
+              item:
+                host: 'Template UniFi UAP-AC-Pro-Gen2 by SNMP'
+                key: unifi.eth0.out.discards.rate
+            - sortorder: '4'
+              color: '00C0C0'
+              item:
+                host: 'Template UniFi UAP-AC-Pro-Gen2 by SNMP'
+                key: unifi.eth0.out.queue
+        - name: 'Health: AP, thermal stress and link delivery scores'
+          graph_items:
+            - color: '199C0D'
+              item:
+                host: 'Template UniFi UAP-AC-Pro-Gen2 by SNMP'
+                key: unifi.health.score
+            - sortorder: '1'
+              color: 'FF8000'
+              item:
+                host: 'Template UniFi UAP-AC-Pro-Gen2 by SNMP'
+                key: unifi.thermal.stress.index
+            - sortorder: '2'
+              color: '0040FF'
+              item:
+                host: 'Template UniFi UAP-AC-Pro-Gen2 by SNMP'
+                key: unifi.link.delivery.score
+      dashboards:
+        - name: 'UniFi AP: System health'
+          pages:
+            - name: 'System'
+              widgets:
+                - type: graph
+                  name: 'CPU'
+                  width: '12'
+                  height: '5'
+                  x: '0'
+                  'y': '0'
+                  fields:
+                    - type: GRAPH
+                      name: graphid
+                      value:
+                        host: 'Template UniFi UAP-AC-Pro-Gen2 by SNMP'
+                        name: 'CPU: utilization and load'
+                - type: graph
+                  name: 'Memory'
+                  width: '12'
+                  height: '5'
+                  x: '12'
+                  'y': '0'
+                  fields:
+                    - type: GRAPH
+                      name: graphid
+                      value:
+                        host: 'Template UniFi UAP-AC-Pro-Gen2 by SNMP'
+                        name: 'Memory: utilization'
+                - type: graph
+                  name: 'Health indicators'
+                  width: '24'
+                  height: '5'
+                  x: '0'
+                  'y': '5'
+                  fields:
+                    - type: GRAPH
+                      name: graphid
+                      value:
+                        host: 'Template UniFi UAP-AC-Pro-Gen2 by SNMP'
+                        name: 'Health: AP, thermal stress and link delivery scores'
+        - name: 'UniFi AP: Ethernet capacity'
+          pages:
+            - name: 'eth0'
+              widgets:
+                - type: graph
+                  name: 'Throughput'
+                  width: '12'
+                  height: '5'
+                  x: '0'
+                  'y': '0'
+                  fields:
+                    - type: GRAPH
+                      name: graphid
+                      value:
+                        host: 'Template UniFi UAP-AC-Pro-Gen2 by SNMP'
+                        name: 'Ethernet eth0: throughput'
+                - type: graph
+                  name: 'Utilization'
+                  width: '12'
+                  height: '5'
+                  x: '12'
+                  'y': '0'
+                  fields:
+                    - type: GRAPH
+                      name: graphid
+                      value:
+                        host: 'Template UniFi UAP-AC-Pro-Gen2 by SNMP'
+                        name: 'Ethernet eth0: utilization'
+                - type: graph
+                  name: 'Quality counters'
+                  width: '24'
+                  height: '5'
+                  x: '0'
+                  'y': '5'
+                  fields:
+                    - type: GRAPH
+                      name: graphid
+                      value:
+                        host: 'Template UniFi UAP-AC-Pro-Gen2 by SNMP'
+                        name: 'Ethernet eth0: errors, discards and queue'
+      macros:
+        - macro: '{$DISCOVERY.INTERVAL}'
+          value: 1h
+          description: 'IF-MIB interface discovery interval.'
+        - macro: '{$UPDATE.FAST}'
+          value: 30s
+          description: 'Reserved fast collection interval.'
+        - macro: '{$UPDATE.NORMAL}'
+          value: 1m
+          description: 'Normal operational collection interval.'
+        - macro: '{$UPDATE.SLOW}'
+          value: 1h
+          description: 'Slow inventory collection interval.'
+        - macro: '{$SNMP.NODATA}'
+          value: 10m
+          description: 'No-data period used for SNMP availability detection.'
+        - macro: '{$CPU.ABNORMAL.MAX}'
+          value: '70'
+        - macro: '{$CPU.ABNORMAL.RECOVERY}'
+          value: '60'
+        - macro: '{$CPU.MAX}'
+          value: '80'
+        - macro: '{$CPU.RECOVERY}'
+          value: '70'
+        - macro: '{$CPU.CRIT}'
+          value: '95'
+        - macro: '{$CPU.CRIT.RECOVERY}'
+          value: '85'
+        - macro: '{$CPU.HIGH.PERIOD}'
+          value: 15m
+        - macro: '{$CPU.SUSTAIN.PERIOD}'
+          value: 30m
+        - macro: '{$RAM.MAX}'
+          value: '80'
+        - macro: '{$RAM.RECOVERY}'
+          value: '70'
+        - macro: '{$RAM.CRIT}'
+          value: '95'
+        - macro: '{$RAM.CRIT.RECOVERY}'
+          value: '85'
+        - macro: '{$RAM.HIGH.PERIOD}'
+          value: 15m
+        - macro: '{$RAM.SATURATION.MAX}'
+          value: '98'
+        - macro: '{$RAM.SATURATION.RECOVERY}'
+          value: '90'
+        - macro: '{$RAM.SATURATION.PERIOD}'
+          value: 30m
+        - macro: '{$ETHERNET.SPEED.MIN}'
+          value: '1000'
+        - macro: '{$ETHERNET.SPEED.RECOVERY}'
+          value: '1000'
+        - macro: '{$INTERFACE.STATUS.PERIOD}'
+          value: 10m
+        - macro: '{$INTERFACE.UTIL.MAX}'
+          value: '85'
+        - macro: '{$INTERFACE.UTIL.RECOVERY}'
+          value: '75'
+        - macro: '{$INTERFACE.QUEUE.MAX}'
+          value: '100'
+        - macro: '{$INTERFACE.QUEUE.RECOVERY}'
+          value: '50'
+        - macro: '{$INTERFACE.QUEUE.PERIOD}'
+          value: 5m
+        - macro: '{$INTERFACE.QUEUE.GROWTH.MAX}'
+          value: '10'
+        - macro: '{$INTERFACE.QUEUE.GROWTH.RECOVERY}'
+          value: '0'
+        - macro: '{$INTERFACE.QUEUE.GROWTH.PERIOD}'
+          value: 5m
+        - macro: '{$LINK.ERRORS.MAX}'
+          value: '1'
+        - macro: '{$LINK.ERRORS.RECOVERY}'
+          value: '0.1'
+        - macro: '{$LINK.DISCARDS.MAX}'
+          value: '1'
+        - macro: '{$LINK.DISCARDS.RECOVERY}'
+          value: '0.1'
+        - macro: '{$HEALTH.PERIOD}'
+          value: 15m
+        - macro: '{$HEALTH.ERRORS.MAX}'
+          value: '1'
+        - macro: '{$HEALTH.DISCARDS.MAX}'
+          value: '1'
+        - macro: '{$HEALTH.QUEUE.MAX}'
+          value: '100'
+        - macro: '{$HEALTH.CPU.WEIGHT}'
+          value: '25'
+        - macro: '{$HEALTH.RAM.WEIGHT}'
+          value: '20'
+        - macro: '{$HEALTH.UTIL.WEIGHT}'
+          value: '15'
+        - macro: '{$HEALTH.ERRORS.WEIGHT}'
+          value: '15'
+        - macro: '{$HEALTH.DISCARDS.WEIGHT}'
+          value: '10'
+        - macro: '{$HEALTH.QUEUE.WEIGHT}'
+          value: '10'
+        - macro: '{$HEALTH.REBOOT.WEIGHT}'
+          value: '5'
+        - macro: '{$THERMAL.PERIOD}'
+          value: 30m
+        - macro: '{$THERMAL.ERRORS.MAX}'
+          value: '1'
+        - macro: '{$THERMAL.DISCARDS.MAX}'
+          value: '1'
+        - macro: '{$THERMAL.QUEUE.MAX}'
+          value: '100'
+        - macro: '{$THERMAL.CPU.WEIGHT}'
+          value: '30'
+        - macro: '{$THERMAL.RAM.WEIGHT}'
+          value: '15'
+        - macro: '{$THERMAL.UTIL.WEIGHT}'
+          value: '20'
+        - macro: '{$THERMAL.QUEUE.WEIGHT}'
+          value: '10'
+        - macro: '{$THERMAL.ERRORS.WEIGHT}'
+          value: '10'
+        - macro: '{$THERMAL.DISCARDS.WEIGHT}'
+          value: '10'
+        - macro: '{$THERMAL.REBOOT.WEIGHT}'
+          value: '5'
+        - macro: '{$LINK.SCORE.PERIOD}'
+          value: 15m
+        - macro: '{$LINK.SCORE.ERRORS.MAX}'
+          value: '1'
+        - macro: '{$LINK.SCORE.DISCARDS.MAX}'
+          value: '1'
+        - macro: '{$LINK.SCORE.QUEUE.MAX}'
+          value: '100'
+        - macro: '{$LINK.SCORE.UTIL.WEIGHT}'
+          value: '35'
+        - macro: '{$LINK.SCORE.ERRORS.WEIGHT}'
+          value: '30'
+        - macro: '{$LINK.SCORE.DISCARDS.WEIGHT}'
+          value: '20'
+        - macro: '{$LINK.SCORE.QUEUE.WEIGHT}'
+          value: '15'
+        - macro: '{$LINK.SCORE.WARN}'
+          value: '75'
+        - macro: '{$LINK.SCORE.WARN.RECOVERY}'
+          value: '80'
+        - macro: '{$LINK.SCORE.CRIT}'
+          value: '40'
+        - macro: '{$LINK.SCORE.CRIT.RECOVERY}'
+          value: '50'
+      valuemaps:
+        - name: 'UniFi AP: interface administrative status'
+          mappings:
+            - value: '1'
+              newvalue: up
+            - value: '2'
+              newvalue: down
+            - value: '3'
+              newvalue: testing
+        - name: 'UniFi AP: interface operational status'
+          mappings:
+            - value: '1'
+              newvalue: up
+            - value: '2'
+              newvalue: down
+            - value: '3'
+              newvalue: testing
+            - value: '4'
+              newvalue: unknown
+            - value: '5'
+              newvalue: dormant
+            - value: '6'
+              newvalue: notPresent
+            - value: '7'
+              newvalue: lowerLayerDown
+        - name: 'UniFi AP: SNMP availability'
+          mappings:
+            - value: '0'
+              newvalue: available
+            - value: '1'
+              newvalue: unavailable
+            - value: '2'
+              newvalue: unknown
+        - name: 'UniFi AP: interface type'
+          mappings:
+            - value: '1'
+              newvalue: other
+            - value: '6'
+              newvalue: ethernetCsmacd
+            - value: '24'
+              newvalue: softwareLoopback
