@@ -1,0 +1,695 @@
+zabbix_export:
+  version: '7.0'
+  template_groups:
+    - uuid: e830c24227fa4b1b9d4e5f20e4088a10
+      name: 'Templates/Network devices'
+  templates:
+    - uuid: 54a806c9ff814d48b7f805a5a98bf4c1
+      template: 'Template Ubiquiti UniFi AP SNMP'
+      name: 'Template Ubiquiti UniFi AP SNMP'
+      description: |
+        Template oficial de produção SNMP v2c para Access Points Ubiquiti UniFi (UAP-AC-Pro-Gen2 e U6-Pro com Firmware 6.8.2.15592).
+        Camada exclusiva de aquisição de dados construída estritamente com base nos dumps SNMP fornecidos.
+        Sem triggers, gráficos, dashboards, value maps, itens calculados ou preprocessamentos complexos.
+      groups:
+        - name: 'Templates/Network devices'
+      macros:
+        - macro: '{$SNMP_COMMUNITY}'
+          value: public
+          description: 'SNMP community string'
+      items:
+        - uuid: 11111111111141118111111111111101
+          name: 'System description'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.2.1.1.1.0
+          key: system.descr
+          delay: 1h
+          history: 7d
+          trends: '0'
+          value_type: TEXT
+          description: 'SNMPv2-MIB::sysDescr.0 - Descrição do sistema.'
+          tags:
+            - tag: component
+              value: system
+        - uuid: 11111111111141118111111111111102
+          name: 'System object ID'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.2.1.1.2.0
+          key: system.objectid
+          delay: 1h
+          history: 7d
+          trends: '0'
+          value_type: TEXT
+          description: 'SNMPv2-MIB::sysObjectID.0 - OID do fabricante.'
+          tags:
+            - tag: component
+              value: system
+        - uuid: 11111111111141118111111111111103
+          name: 'System uptime'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.2.1.1.3.0
+          key: system.uptime
+          delay: 1m
+          history: 7d
+          trends: 90d
+          value_type: UNSIGNED
+          units: s
+          description: 'DISMAN-EVENT-MIB::sysUpTimeInstance - Tempo de atividade em segundos.'
+          preprocessing:
+            - type: MULTIPLIER
+              parameters:
+                - '0.01'
+          tags:
+            - tag: component
+              value: system
+        - uuid: 11111111111141118111111111111104
+          name: 'System contact'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.2.1.1.4.0
+          key: system.contact
+          delay: 1h
+          history: 7d
+          trends: '0'
+          value_type: TEXT
+          description: 'SNMPv2-MIB::sysContact.0 - Contato do responsável.'
+          tags:
+            - tag: component
+              value: system
+        - uuid: 11111111111141118111111111111105
+          name: Hostname
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.2.1.1.5.0
+          key: system.name
+          delay: 1h
+          history: 7d
+          trends: '0'
+          value_type: TEXT
+          description: 'SNMPv2-MIB::sysName.0 - Nome do host.'
+          tags:
+            - tag: component
+              value: system
+        - uuid: 11111111111141118111111111111106
+          name: 'System location'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.2.1.1.6.0
+          key: system.location
+          delay: 1h
+          history: 7d
+          trends: '0'
+          value_type: TEXT
+          description: 'SNMPv2-MIB::sysLocation.0 - Localização física.'
+          tags:
+            - tag: component
+              value: system
+        - uuid: 11111111111141118111111111111107
+          name: 'System model'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.4.1.41112.1.6.3.3.0
+          key: system.hw.model
+          delay: 1h
+          history: 7d
+          trends: '0'
+          value_type: TEXT
+          description: 'UBNT-MIB::unifiSystemModel.0 - Modelo do equipamento UniFi.'
+          tags:
+            - tag: component
+              value: system
+        - uuid: 11111111111141118111111111111108
+          name: 'System firmware'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.4.1.41112.1.6.3.6.0
+          key: system.hw.firmware
+          delay: 1h
+          history: 7d
+          trends: '0'
+          value_type: TEXT
+          description: 'UBNT-MIB::unifiSystemVersion.0 - Versão do firmware.'
+          tags:
+            - tag: component
+              value: system
+        - uuid: 11111111111141118111111111111109
+          name: 'System date and time'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.2.1.25.1.2.0
+          key: system.date
+          delay: 1h
+          history: 7d
+          trends: '0'
+          value_type: TEXT
+          description: 'HOST-RESOURCES-MIB::hrSystemDate.0 - Data e hora do sistema.'
+          tags:
+            - tag: component
+              value: system
+        - uuid: 22222222222242228222222222222201
+          name: 'CPU utilization'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.2.1.25.3.3.1.2.196608
+          key: system.cpu.util
+          delay: 1m
+          history: 7d
+          trends: 90d
+          value_type: UNSIGNED
+          units: '%'
+          description: 'HOST-RESOURCES-MIB::hrProcessorLoad.196608 - Percentual de uso de CPU.'
+          tags:
+            - tag: component
+              value: cpu
+        - uuid: 22222222222242228222222222222202
+          name: 'CPU load average 1m'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.4.1.2021.10.1.3.1
+          key: system.cpu.load.1m
+          delay: 1m
+          history: 7d
+          trends: 90d
+          value_type: FLOAT
+          description: 'UCD-SNMP-MIB::laLoad.1 - Load average de 1 minuto.'
+          tags:
+            - tag: component
+              value: cpu
+        - uuid: 22222222222242228222222222222203
+          name: 'CPU load average 5m'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.4.1.2021.10.1.3.2
+          key: system.cpu.load.5m
+          delay: 1m
+          history: 7d
+          trends: 90d
+          value_type: FLOAT
+          description: 'UCD-SNMP-MIB::laLoad.2 - Load average de 5 minutos.'
+          tags:
+            - tag: component
+              value: cpu
+        - uuid: 22222222222242228222222222222204
+          name: 'CPU load average 15m'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.4.1.2021.10.1.3.3
+          key: system.cpu.load.15m
+          delay: 1m
+          history: 7d
+          trends: 90d
+          value_type: FLOAT
+          description: 'UCD-SNMP-MIB::laLoad.3 - Load average de 15 minutos.'
+          tags:
+            - tag: component
+              value: cpu
+        - uuid: 33333333333343338333333333333301
+          name: 'Memory total'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.4.1.2021.4.5.0
+          key: vm.memory.total
+          delay: 1m
+          history: 7d
+          trends: 90d
+          value_type: UNSIGNED
+          units: B
+          description: 'UCD-SNMP-MIB::memTotalReal.0 - Total de memória RAM em bytes.'
+          preprocessing:
+            - type: MULTIPLIER
+              parameters:
+                - '1024'
+          tags:
+            - tag: component
+              value: memory
+        - uuid: 33333333333343338333333333333302
+          name: 'Memory free'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.4.1.2021.4.6.0
+          key: vm.memory.free
+          delay: 1m
+          history: 7d
+          trends: 90d
+          value_type: UNSIGNED
+          units: B
+          description: 'UCD-SNMP-MIB::memAvailReal.0 - Memória RAM livre/disponível em bytes.'
+          preprocessing:
+            - type: MULTIPLIER
+              parameters:
+                - '1024'
+          tags:
+            - tag: component
+              value: memory
+        - uuid: 33333333333343338333333333333303
+          name: 'Memory cache'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.4.1.2021.4.15.0
+          key: vm.memory.cached
+          delay: 1m
+          history: 7d
+          trends: 90d
+          value_type: UNSIGNED
+          units: B
+          description: 'UCD-SNMP-MIB::memCached.0 - Memória RAM em cache em bytes.'
+          preprocessing:
+            - type: MULTIPLIER
+              parameters:
+                - '1024'
+          tags:
+            - tag: component
+              value: memory
+        - uuid: 33333333333343338333333333333304
+          name: 'Memory buffer'
+          type: SNMP_AGENT
+          snmp_oid: 1.3.6.1.4.1.2021.4.14.0
+          key: vm.memory.buffers
+          delay: 1m
+          history: 7d
+          trends: 90d
+          value_type: UNSIGNED
+          units: B
+          description: 'UCD-SNMP-MIB::memBuffer.0 - Memória RAM em buffer em bytes.'
+          preprocessing:
+            - type: MULTIPLIER
+              parameters:
+                - '1024'
+          tags:
+            - tag: component
+              value: memory
+      discovery_rules:
+        - uuid: 44444444444444448444444444444400
+          name: 'Network interfaces discovery'
+          type: SNMP_AGENT
+          snmp_oid: 'discovery[{#IFNAME},1.3.6.1.2.1.31.1.1.1.1,{#IFDESCR},1.3.6.1.2.1.2.2.1.2]'
+          key: net.if.discovery
+          delay: 1h
+          description: 'Descoberta automática de interfaces de rede via IF-MIB.'
+          item_prototypes:
+            - uuid: 44444444444444448444444444444401
+              name: 'Interface {#IFDESCR}: Nome'
+              type: SNMP_AGENT
+              snmp_oid: 1.3.6.1.2.1.31.1.1.1.1.{#SNMPINDEX}
+              key: 'net.if.name[{#SNMPINDEX}]'
+              delay: 1h
+              history: 7d
+              trends: '0'
+              value_type: TEXT
+              description: 'IF-MIB::ifName - Nome da interface.'
+              tags:
+                - tag: component
+                  value: interfaces
+            - uuid: 44444444444444448444444444444402
+              name: 'Interface {#IFDESCR}: Descrição'
+              type: SNMP_AGENT
+              snmp_oid: 1.3.6.1.2.1.2.2.1.2.{#SNMPINDEX}
+              key: 'net.if.descr[{#SNMPINDEX}]'
+              delay: 1h
+              history: 7d
+              trends: '0'
+              value_type: TEXT
+              description: 'IF-MIB::ifDescr - Descrição da interface.'
+              tags:
+                - tag: component
+                  value: interfaces
+            - uuid: 44444444444444448444444444444403
+              name: 'Interface {#IFDESCR}: Alias'
+              type: SNMP_AGENT
+              snmp_oid: 1.3.6.1.2.1.31.1.1.1.18.{#SNMPINDEX}
+              key: 'net.if.alias[{#SNMPINDEX}]'
+              delay: 1h
+              history: 7d
+              trends: '0'
+              value_type: TEXT
+              description: 'IF-MIB::ifAlias - Alias da interface.'
+              tags:
+                - tag: component
+                  value: interfaces
+            - uuid: 44444444444444448444444444444404
+              name: 'Interface {#IFDESCR}: MAC'
+              type: SNMP_AGENT
+              snmp_oid: 1.3.6.1.2.1.2.2.1.6.{#SNMPINDEX}
+              key: 'net.if.mac[{#SNMPINDEX}]'
+              delay: 1h
+              history: 7d
+              trends: '0'
+              value_type: TEXT
+              description: 'IF-MIB::ifPhysAddress - Endereço MAC físico.'
+              tags:
+                - tag: component
+                  value: interfaces
+            - uuid: 44444444444444448444444444444405
+              name: 'Interface {#IFDESCR}: Tipo'
+              type: SNMP_AGENT
+              snmp_oid: 1.3.6.1.2.1.2.2.1.3.{#SNMPINDEX}
+              key: 'net.if.type[{#SNMPINDEX}]'
+              delay: 1h
+              history: 7d
+              trends: 90d
+              value_type: UNSIGNED
+              description: 'IF-MIB::ifType - Tipo de interface.'
+              tags:
+                - tag: component
+                  value: interfaces
+            - uuid: 44444444444444448444444444444406
+              name: 'Interface {#IFDESCR}: Velocidade'
+              type: SNMP_AGENT
+              snmp_oid: 1.3.6.1.2.1.2.2.1.5.{#SNMPINDEX}
+              key: 'net.if.speed[{#SNMPINDEX}]'
+              delay: 5m
+              history: 7d
+              trends: 90d
+              value_type: UNSIGNED
+              units: bps
+              description: 'IF-MIB::ifSpeed - Velocidade da interface em bits por segundo.'
+              tags:
+                - tag: component
+                  value: interfaces
+            - uuid: 44444444444444448444444444444407
+              name: 'Interface {#IFDESCR}: Velocidade HighSpeed'
+              type: SNMP_AGENT
+              snmp_oid: 1.3.6.1.2.1.31.1.1.1.15.{#SNMPINDEX}
+              key: 'net.if.highspeed[{#SNMPINDEX}]'
+              delay: 5m
+              history: 7d
+              trends: 90d
+              value_type: UNSIGNED
+              units: Mbit/s
+              description: 'IF-MIB::ifHighSpeed - Velocidade da interface em Mbits por segundo.'
+              tags:
+                - tag: component
+                  value: interfaces
+            - uuid: 44444444444444448444444444444408
+              name: 'Interface {#IFDESCR}: Estado Administrativo'
+              type: SNMP_AGENT
+              snmp_oid: 1.3.6.1.2.1.2.2.1.7.{#SNMPINDEX}
+              key: 'net.if.adminstatus[{#SNMPINDEX}]'
+              delay: 1m
+              history: 7d
+              trends: 90d
+              value_type: UNSIGNED
+              description: 'IF-MIB::ifAdminStatus - Estado administrativo (1=up, 2=down).'
+              tags:
+                - tag: component
+                  value: interfaces
+            - uuid: 44444444444444448444444444444409
+              name: 'Interface {#IFDESCR}: Estado Operacional'
+              type: SNMP_AGENT
+              snmp_oid: 1.3.6.1.2.1.2.2.1.8.{#SNMPINDEX}
+              key: 'net.if.status[{#SNMPINDEX}]'
+              delay: 1m
+              history: 7d
+              trends: 90d
+              value_type: UNSIGNED
+              description: 'IF-MIB::ifOperStatus - Estado operacional (1=up, 2=down).'
+              tags:
+                - tag: component
+                  value: interfaces
+            - uuid: 44444444444444448444444444444410
+              name: 'Interface {#IFDESCR}: Bytes RX'
+              type: SNMP_AGENT
+              snmp_oid: 1.3.6.1.2.1.31.1.1.1.6.{#SNMPINDEX}
+              key: 'net.if.in.bytes[{#SNMPINDEX}]'
+              delay: 1m
+              history: 7d
+              trends: 90d
+              value_type: UNSIGNED
+              units: B
+              description: 'IF-MIB::ifHCInOctets - Total de bytes recebidos.'
+              tags:
+                - tag: component
+                  value: interfaces
+            - uuid: 44444444444444448444444444444411
+              name: 'Interface {#IFDESCR}: Bytes TX'
+              type: SNMP_AGENT
+              snmp_oid: 1.3.6.1.2.1.31.1.1.1.10.{#SNMPINDEX}
+              key: 'net.if.out.bytes[{#SNMPINDEX}]'
+              delay: 1m
+              history: 7d
+              trends: 90d
+              value_type: UNSIGNED
+              units: B
+              description: 'IF-MIB::ifHCOutOctets - Total de bytes transmitidos.'
+              tags:
+                - tag: component
+                  value: interfaces
+            - uuid: 44444444444444448444444444444412
+              name: 'Interface {#IFDESCR}: Pacotes RX'
+              type: SNMP_AGENT
+              snmp_oid: 1.3.6.1.2.1.31.1.1.1.7.{#SNMPINDEX}
+              key: 'net.if.in.ucastpkts[{#SNMPINDEX}]'
+              delay: 1m
+              history: 7d
+              trends: 90d
+              value_type: UNSIGNED
+              units: pps
+              description: 'IF-MIB::ifHCInUcastPkts - Pacotes unicast recebidos.'
+              tags:
+                - tag: component
+                  value: interfaces
+            - uuid: 44444444444444448444444444444413
+              name: 'Interface {#IFDESCR}: Pacotes TX'
+              type: SNMP_AGENT
+              snmp_oid: 1.3.6.1.2.1.31.1.1.1.11.{#SNMPINDEX}
+              key: 'net.if.out.ucastpkts[{#SNMPINDEX}]'
+              delay: 1m
+              history: 7d
+              trends: 90d
+              value_type: UNSIGNED
+              units: pps
+              description: 'IF-MIB::ifHCOutUcastPkts - Pacotes unicast transmitidos.'
+              tags:
+                - tag: component
+                  value: interfaces
+            - uuid: 44444444444444448444444444444414
+              name: 'Interface {#IFDESCR}: Broadcast RX'
+              type: SNMP_AGENT
+              snmp_oid: 1.3.6.1.2.1.31.1.1.1.9.{#SNMPINDEX}
+              key: 'net.if.in.broadcastpkts[{#SNMPINDEX}]'
+              delay: 1m
+              history: 7d
+              trends: 90d
+              value_type: UNSIGNED
+              units: pps
+              description: 'IF-MIB::ifHCInBroadcastPkts - Pacotes broadcast recebidos.'
+              tags:
+                - tag: component
+                  value: interfaces
+            - uuid: 44444444444444448444444444444415
+              name: 'Interface {#IFDESCR}: Broadcast TX'
+              type: SNMP_AGENT
+              snmp_oid: 1.3.6.1.2.1.31.1.1.1.13.{#SNMPINDEX}
+              key: 'net.if.out.broadcastpkts[{#SNMPINDEX}]'
+              delay: 1m
+              history: 7d
+              trends: 90d
+              value_type: UNSIGNED
+              units: pps
+              description: 'IF-MIB::ifHCOutBroadcastPkts - Pacotes broadcast transmitidos.'
+              tags:
+                - tag: component
+                  value: interfaces
+            - uuid: 44444444444444448444444444444416
+              name: 'Interface {#IFDESCR}: Multicast RX'
+              type: SNMP_AGENT
+              snmp_oid: 1.3.6.1.2.1.31.1.1.1.8.{#SNMPINDEX}
+              key: 'net.if.in.multicastpkts[{#SNMPINDEX}]'
+              delay: 1m
+              history: 7d
+              trends: 90d
+              value_type: UNSIGNED
+              units: pps
+              description: 'IF-MIB::ifHCInMulticastPkts - Pacotes multicast recebidos.'
+              tags:
+                - tag: component
+                  value: interfaces
+            - uuid: 44444444444444448444444444444417
+              name: 'Interface {#IFDESCR}: Multicast TX'
+              type: SNMP_AGENT
+              snmp_oid: 1.3.6.1.2.1.31.1.1.1.12.{#SNMPINDEX}
+              key: 'net.if.out.multicastpkts[{#SNMPINDEX}]'
+              delay: 1m
+              history: 7d
+              trends: 90d
+              value_type: UNSIGNED
+              units: pps
+              description: 'IF-MIB::ifHCOutMulticastPkts - Pacotes multicast transmitidos.'
+              tags:
+                - tag: component
+                  value: interfaces
+            - uuid: 44444444444444448444444444444418
+              name: 'Interface {#IFDESCR}: Erros RX'
+              type: SNMP_AGENT
+              snmp_oid: 1.3.6.1.2.1.2.2.1.14.{#SNMPINDEX}
+              key: 'net.if.in.errors[{#SNMPINDEX}]'
+              delay: 1m
+              history: 7d
+              trends: 90d
+              value_type: UNSIGNED
+              description: 'IF-MIB::ifInErrors - Total de erros de recepção.'
+              tags:
+                - tag: component
+                  value: interfaces
+            - uuid: 44444444444444448444444444444419
+              name: 'Interface {#IFDESCR}: Erros TX'
+              type: SNMP_AGENT
+              snmp_oid: 1.3.6.1.2.1.2.2.1.20.{#SNMPINDEX}
+              key: 'net.if.out.errors[{#SNMPINDEX}]'
+              delay: 1m
+              history: 7d
+              trends: 90d
+              value_type: UNSIGNED
+              description: 'IF-MIB::ifOutErrors - Total de erros de transmissão.'
+              tags:
+                - tag: component
+                  value: interfaces
+            - uuid: 44444444444444448444444444444420
+              name: 'Interface {#IFDESCR}: Descartes RX'
+              type: SNMP_AGENT
+              snmp_oid: 1.3.6.1.2.1.2.2.1.13.{#SNMPINDEX}
+              key: 'net.if.in.discards[{#SNMPINDEX}]'
+              delay: 1m
+              history: 7d
+              trends: 90d
+              value_type: UNSIGNED
+              description: 'IF-MIB::ifInDiscards - Pacotes descartados na recepção.'
+              tags:
+                - tag: component
+                  value: interfaces
+            - uuid: 44444444444444448444444444444421
+              name: 'Interface {#IFDESCR}: Descartes TX'
+              type: SNMP_AGENT
+              snmp_oid: 1.3.6.1.2.1.2.2.1.19.{#SNMPINDEX}
+              key: 'net.if.out.discards[{#SNMPINDEX}]'
+              delay: 1m
+              history: 7d
+              trends: 90d
+              value_type: UNSIGNED
+              description: 'IF-MIB::ifOutDiscards - Pacotes descartados na transmissão.'
+              tags:
+                - tag: component
+                  value: interfaces
+            - uuid: 44444444444444448444444444444422
+              name: 'Interface {#IFDESCR}: Fila de saída'
+              type: SNMP_AGENT
+              snmp_oid: 1.3.6.1.2.1.2.2.1.21.{#SNMPINDEX}
+              key: 'net.if.out.qlen[{#SNMPINDEX}]'
+              delay: 1m
+              history: 7d
+              trends: 90d
+              value_type: UNSIGNED
+              description: 'IF-MIB::ifOutQLen - Tamanho da fila de transmissão.'
+              tags:
+                - tag: component
+                  value: interfaces
+        - uuid: 55555555555555558555555555555500
+          name: 'Wireless VAP discovery'
+          type: SNMP_AGENT
+          snmp_oid: 'discovery[{#VAPNAME},1.3.6.1.4.1.41112.1.6.1.2.1.7,{#SSID},1.3.6.1.4.1.41112.1.6.1.2.1.6]'
+          key: wlan.vap.discovery
+          delay: 1h
+          description: 'Descoberta UBNT-MIB de Virtual Access Points (SSIDs e contagem de clientes por SSID).'
+          item_prototypes:
+            - uuid: 55555555555555558555555555555501
+              name: 'Wireless VAP {#VAPNAME} ({#SSID}): Clientes conectados'
+              type: SNMP_AGENT
+              snmp_oid: 1.3.6.1.4.1.41112.1.6.1.2.1.8.{#SNMPINDEX}
+              key: 'wlan.vap.num_stations[{#SNMPINDEX}]'
+              delay: 1m
+              history: 7d
+              trends: 90d
+              value_type: UNSIGNED
+              description: 'UBNT-MIB::unifiVapNumStations - Número de clientes wireless conectados neste SSID/VAP.'
+              tags:
+                - tag: component
+                  value: wireless
+            - uuid: 55555555555555558555555555555502
+              name: 'Wireless VAP {#VAPNAME} ({#SSID}): SSID name'
+              type: SNMP_AGENT
+              snmp_oid: 1.3.6.1.4.1.41112.1.6.1.2.1.6.{#SNMPINDEX}
+              key: 'wlan.vap.ssid[{#SNMPINDEX}]'
+              delay: 1h
+              history: 7d
+              trends: '0'
+              value_type: TEXT
+              description: 'UBNT-MIB::unifiVapEssid - Nome do SSID.'
+              tags:
+                - tag: component
+                  value: wireless
+            - uuid: 55555555555555558555555555555503
+              name: 'Wireless VAP {#VAPNAME} ({#SSID}): BSSID'
+              type: SNMP_AGENT
+              snmp_oid: 1.3.6.1.4.1.41112.1.6.1.2.1.2.{#SNMPINDEX}
+              key: 'wlan.vap.bssid[{#SNMPINDEX}]'
+              delay: 1h
+              history: 7d
+              trends: '0'
+              value_type: TEXT
+              description: 'UBNT-MIB::unifiVapBssid - Endereço MAC BSSID.'
+              tags:
+                - tag: component
+                  value: wireless
+            - uuid: 55555555555555558555555555555504
+              name: 'Wireless VAP {#VAPNAME} ({#SSID}): Canal'
+              type: SNMP_AGENT
+              snmp_oid: 1.3.6.1.4.1.41112.1.6.1.2.1.21.{#SNMPINDEX}
+              key: 'wlan.vap.channel[{#SNMPINDEX}]'
+              delay: 1h
+              history: 7d
+              trends: 90d
+              value_type: UNSIGNED
+              description: 'UBNT-MIB::unifiVapChannel - Canal Wi-Fi em operação.'
+              tags:
+                - tag: component
+                  value: wireless
+            - uuid: 55555555555555558555555555555505
+              name: 'Wireless VAP {#VAPNAME} ({#SSID}): Bytes RX'
+              type: SNMP_AGENT
+              snmp_oid: 1.3.6.1.4.1.41112.1.6.1.2.1.10.{#SNMPINDEX}
+              key: 'wlan.vap.in.bytes[{#SNMPINDEX}]'
+              delay: 1m
+              history: 7d
+              trends: 90d
+              value_type: UNSIGNED
+              units: B
+              description: 'UBNT-MIB::unifiVapRxBytes - Total de bytes recebidos neste VAP.'
+              tags:
+                - tag: component
+                  value: wireless
+            - uuid: 55555555555555558555555555555506
+              name: 'Wireless VAP {#VAPNAME} ({#SSID}): Bytes TX'
+              type: SNMP_AGENT
+              snmp_oid: 1.3.6.1.4.1.41112.1.6.1.2.1.16.{#SNMPINDEX}
+              key: 'wlan.vap.out.bytes[{#SNMPINDEX}]'
+              delay: 1m
+              history: 7d
+              trends: 90d
+              value_type: UNSIGNED
+              units: B
+              description: 'UBNT-MIB::unifiVapTxBytes - Total de bytes transmitidos neste VAP.'
+              tags:
+                - tag: component
+                  value: wireless
+        - uuid: 66666666666666668666666666666600
+          name: 'Wireless Radio discovery'
+          type: SNMP_AGENT
+          snmp_oid: 'discovery[{#RADIONAME},1.3.6.1.4.1.41112.1.6.1.1.1.2]'
+          key: wlan.radio.discovery
+          delay: 1h
+          description: 'Descoberta UBNT-MIB para rádios físicos (wifi0, wifi1).'
+          item_prototypes:
+            - uuid: 66666666666666668666666666666601
+              name: 'Wireless Radio {#RADIONAME}: Clientes conectados'
+              type: SNMP_AGENT
+              snmp_oid: 1.3.6.1.4.1.41112.1.6.1.1.1.9.{#SNMPINDEX}
+              key: 'wlan.radio.num_stations[{#SNMPINDEX}]'
+              delay: 1m
+              history: 7d
+              trends: 90d
+              value_type: UNSIGNED
+              description: 'UBNT-MIB::unifiRadioNumStations - Total de clientes conectados no rádio físico.'
+              tags:
+                - tag: component
+                  value: wireless
+            - uuid: 66666666666666668666666666666602
+              name: 'Wireless Radio {#RADIONAME}: Ocupação do canal'
+              type: SNMP_AGENT
+              snmp_oid: 1.3.6.1.4.1.41112.1.6.1.1.1.6.{#SNMPINDEX}
+              key: 'wlan.radio.cu_total[{#SNMPINDEX}]'
+              delay: 1m
+              history: 7d
+              trends: 90d
+              value_type: UNSIGNED
+              units: '%'
+              description: 'UBNT-MIB::unifiRadioCuTotal - Percentual de utilização total do canal no rádio.'
+              tags:
+                - tag: component
+                  value: wireless
